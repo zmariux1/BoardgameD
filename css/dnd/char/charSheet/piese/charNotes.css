@@ -1,0 +1,244 @@
+/* =========================================
+   PLAYER NOTES (Other Details -> Notes) + #charNoteDialog
+   List items reuse .other-note (root.css); the popup reuses
+   .dmMessageDialog / .dm-message-modal (dmMessages.css) and .hp-modal (hpModal.css).
+========================================= */
+
+#other-details .other-notes__add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 30px;
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  border: 1px dashed rgba(107, 82, 46, 0.45);
+  border-radius: 3px;
+  color: #2d281f;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: calc(var(--buttonText, 9px) + 2px);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+#other-details .other-notes__add > span {
+  color: #70552f;
+  font-size: 1.4em;
+  line-height: 1;
+}
+
+#other-details .other-notes__add:hover {
+  border-color: rgba(107, 82, 46, 0.7);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#other-details .other-notes__add:focus-visible,
+#other-details .other-note__actions button:focus-visible {
+  outline: 2px solid #70552f;
+  outline-offset: 2px;
+}
+
+#other-details .other-notes__group + .other-notes__group {
+  margin-top: 8px;
+}
+
+#other-details .other-notes__groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 2px;
+  padding: 2px 2px 3px;
+  border-bottom: 1px solid rgba(98, 76, 45, 0.3);
+  color: #5a4a30;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: calc(var(--itemName, 9px) + 1px);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+#other-details .other-notes__groupIcon {
+  width: 16px;
+  color: #70552f;
+  font-size: 1.15em;
+  text-align: center;
+}
+
+#other-details .other-notes__groupTitle small {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  color: #f1eadc;
+  background: #16191a;
+  font-family: Georgia, serif;
+  font-size: .85em;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* title + date on one row; the old placeholder hid summary > span */
+#other-details .other-note__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#other-details .other-note__date {
+  flex: 0 0 auto;
+  color: #6e665a;
+  font-family: Georgia, serif;
+  font-size: calc(var(--desc, 9px) + 1px);
+  font-weight: 400;
+}
+
+#other-details .other-note__text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+#other-details .other-notes__empty {
+  margin: 0;
+  padding: 8px 4px;
+  color: #6e665a;
+  font-size: calc(var(--desc, 9px) + 2px);
+  line-height: 1.45;
+}
+
+/* bigger targets on touch screens */
+@media (pointer: coarse), (max-width: 768px) {
+  #other-details .other-notes__add { min-height: 40px; }
+  #other-details .other-note summary { min-height: 36px; }
+  #other-details .other-note__actions { gap: 10px; }
+  #other-details .other-note__actions button { min-height: 36px; padding: 4px 12px; }
+}
+
+/* ---------- popup ---------- */
+
+.char-note-modal .hp-modal__header {
+  align-items: center;
+}
+
+.char-note-modal__form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.char-note-modal__field {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.char-note-modal__field input[type="text"],
+.char-note-modal__field textarea {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--hp-edge);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .14);
+  color: var(--hp-ink);
+  font: inherit;
+  font-size: 16px; /* no zoom on iOS */
+  line-height: 1.5;
+}
+
+.char-note-modal__field textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.char-note-modal__field input[type="text"]:focus-visible,
+.char-note-modal__field textarea:focus-visible {
+  outline: 2px solid var(--hp-gold);
+  outline-offset: 1px;
+}
+
+.char-note-modal__categories legend {
+  padding: 0;
+}
+
+.char-note-modal__chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.char-note-modal__chip {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.char-note-modal__chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.char-note-modal__chip > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 1px solid var(--hp-line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .1);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.char-note-modal__chip > span > span {
+  color: var(--hp-edge);
+  font-size: 17px;
+}
+
+.char-note-modal__chip input:checked + span {
+  border-color: var(--hp-gold);
+  background: var(--nav, #12171a);
+  color: #f2eadb;
+  box-shadow: inset 0 0 0 1px rgba(200, 168, 102, .25);
+}
+
+.char-note-modal__chip input:checked + span > span {
+  color: var(--hp-gold);
+}
+
+.char-note-modal__chip input:focus-visible + span {
+  outline: 2px solid var(--hp-gold);
+  outline-offset: 2px;
+}
+
+.char-note-modal .dm-message-modal__status {
+  margin: 0;
+}
+
+.char-note-modal__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.char-note-modal__actions .hp-button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+
+@media (min-width: 520px) {
+  .char-note-modal__chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

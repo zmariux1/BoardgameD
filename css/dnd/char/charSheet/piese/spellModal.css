@@ -1,0 +1,121 @@
+/* =========================================
+   SPELL DETAILS POPUP (#spellDetailsDialog)
+   Frame / header / panel come from hpModal.css (.hp-modal*)
+========================================= */
+
+.spell-row[data-spell-index] {
+  cursor: pointer;
+}
+
+.spell-row[data-spell-index]:focus-visible {
+  outline: 2px solid var(--gold, #c8a866);
+  outline-offset: -2px;
+}
+
+.spell-name__text {
+  text-decoration: underline dotted rgba(114, 91, 54, .55);
+  text-underline-offset: 3px;
+}
+
+.spellDetailsDialog {
+  width: min(calc(100% - 32px), 560px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.spellDetailsDialog::backdrop {
+  background: rgba(5, 7, 9, .72);
+}
+
+.spell-modal {
+  width: 100%;
+}
+
+.spell-modal .hp-modal__header {
+  align-items: flex-start;
+}
+
+.spell-modal__title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: calc(clamp(19px, 5vw, 25px) + 2px);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.spell-modal__subtitle {
+  margin: 4px 0 0;
+  color: var(--hp-soft);
+  font-size: 13px;
+  font-style: italic;
+  text-transform: capitalize;
+}
+
+.spell-modal__facts {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  gap: 6px 12px;
+  margin-bottom: 0;
+}
+
+.spell-modal__facts[hidden] {
+  display: none;
+}
+
+.spell-modal__facts dt {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  align-self: center;
+}
+
+.spell-modal__facts dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.spell-modal__text {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.spell-modal__text p {
+  margin: 0 0 10px;
+}
+
+.spell-modal__text p:last-child {
+  margin-bottom: 0;
+}
+
+.spell-modal__heading {
+  margin: 14px 0 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hp-line);
+  font-family: Cinzel, Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 420px) {
+  .spell-modal__facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .spell-modal__facts dd + dt {
+    margin-top: 6px;
+  }
+}

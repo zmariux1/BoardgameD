@@ -1,0 +1,280 @@
+/* =========================================================
+   D&D NOTIFICATION BELL + DRAWER
+   Used by views/userAccess/dnd/piese/notifications.ejs
+   Mobile first: the drawer takes the screen width (16px gutter),
+   from 481px it opens under the bell.
+========================================================= */
+
+.dnd-notify {
+    --notify-gold: #d4b16a;
+    --notify-text: #ece4d2;
+    --notify-muted: #9d978b;
+    --notify-line: rgba(255, 255, 255, .08);
+    --notify-panel-top: #2a2a2a;
+    --notify-panel-bottom: #0b0b0b;
+    --notify-approve: #6fae63;
+    --notify-reject: #d0634f;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.dnd-notify--floating {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 1200;
+}
+
+/* ---------- Bell ---------- */
+.dnd-notify__bell {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--notify-text);
+    cursor: pointer;
+}
+
+.dnd-notify--floating .dnd-notify__bell {
+    background: linear-gradient(var(--notify-panel-top), var(--notify-panel-bottom));
+    border: 1px solid rgba(212, 177, 106, .35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+
+.dnd-notify__bell:hover,
+.dnd-notify__bell[aria-expanded="true"] {
+    color: var(--notify-gold);
+}
+
+.dnd-notify__bell:focus-visible,
+.dnd-notify__action:focus-visible {
+    outline: 2px solid var(--notify-gold);
+    outline-offset: 2px;
+}
+
+.dnd-notify__bell svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dnd-notify__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #b8432f;
+    color: #fff;
+    font: 700 10px/1 Arial, Helvetica, sans-serif;
+    box-shadow: 0 0 0 2px #111;
+}
+
+.dnd-notify__count[hidden] {
+    display: none;
+}
+
+/* ---------- Drawer ---------- */
+.dnd-notify__panel {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    z-index: 1300;
+    max-height: min(72vh, 540px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgba(212, 177, 106, .22);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--notify-panel-top) 0%, #161616 45%, var(--notify-panel-bottom) 100%);
+    color: var(--notify-text);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+    text-align: left;
+    animation: dnd-notify-open .16s ease-out;
+}
+
+.dnd-notify__panel[hidden] {
+    display: none;
+}
+
+@keyframes dnd-notify-open {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dnd-notify__panel { animation: none; }
+}
+
+@media (min-width: 481px) {
+    .dnd-notify__panel {
+        left: auto;
+        width: 360px;
+    }
+}
+
+.dnd-notify__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--notify-line);
+    background: var(--notify-panel-top);
+}
+
+.dnd-notify__head h2 {
+    margin: 0;
+    color: var(--notify-gold);
+    font: 400 16px/1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: .02em;
+}
+
+.dnd-notify__head-count {
+    color: var(--notify-muted);
+    font-size: 12px;
+}
+
+.dnd-notify__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dnd-notify__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--notify-line);
+}
+
+.dnd-notify__item:last-child {
+    border-bottom: 0;
+}
+
+.dnd-notify__item--item-request {
+    box-shadow: inset 3px 0 0 var(--notify-gold);
+}
+
+.dnd-notify__title {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dnd-notify__message,
+.dnd-notify__note {
+    margin: 0 0 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.dnd-notify__note {
+    color: #c9c2b2;
+    font-style: italic;
+}
+
+.dnd-notify__meta {
+    color: var(--notify-muted);
+    font-size: 11px;
+}
+
+.dnd-notify__actions {
+    display: flex;
+    gap: 6px;
+}
+
+.dnd-notify__actions form {
+    margin: 0;
+}
+
+.dnd-notify__action {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--notify-line);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .05);
+    color: var(--notify-muted);
+    cursor: pointer;
+}
+
+.dnd-notify__action svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dnd-notify__action--approve {
+    color: var(--notify-approve);
+    border-color: rgba(111, 174, 99, .4);
+}
+
+.dnd-notify__action--reject {
+    color: var(--notify-reject);
+    border-color: rgba(208, 99, 79, .4);
+}
+
+.dnd-notify__action:hover {
+    background: rgba(255, 255, 255, .12);
+}
+
+.dnd-notify__action:disabled {
+    opacity: .4;
+    cursor: wait;
+}
+
+.dnd-notify__empty,
+.dnd-notify__more,
+.dnd-notify__error {
+    margin: 0;
+    padding: 16px;
+    color: var(--notify-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.dnd-notify__more {
+    padding-top: 0;
+    font-size: 12px;
+}
+
+.dnd-notify__error {
+    padding: 10px 16px;
+    color: #f0a291;
+    text-align: left;
+    border-bottom: 1px solid var(--notify-line);
+}
+
+.dnd-notify__empty[hidden],
+.dnd-notify__error[hidden] {
+    display: none;
+}

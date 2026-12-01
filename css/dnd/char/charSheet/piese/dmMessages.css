@@ -1,0 +1,268 @@
+/* =========================================
+   DM PM (Other Details) list + #dmMessageDialog
+   Frame / buttons come from hpModal.css (.hp-modal*, .hp-button*)
+========================================= */
+
+/* list items: the old article look, now buttons */
+#other-details button.other-dm-message {
+  display: block;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+#other-details button.other-dm-message:hover {
+  border-color: rgba(101, 78, 44, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#other-details button.other-dm-message:focus-visible {
+  outline: 2px solid #70552f;
+  outline-offset: 2px;
+}
+
+#other-details .other-dm-message__heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#other-details .other-dm-message__heading small {
+  flex: 0 0 auto;
+}
+
+#other-details .other-dm-message__image {
+  display: block;
+  background-size: cover;
+  background-position: center;
+}
+
+#other-details .other-dm-message__image--empty {
+  display: grid;
+  place-items: center;
+  background: rgba(63, 54, 40, 0.12);
+  color: #70552f;
+  font-size: 14px;
+}
+
+#other-details .other-dm-message__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+#other-details .other-dm-message__preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: #3f3931;
+  font-size: calc(var(--desc, 9px) + 2px);
+  line-height: 1.45;
+}
+
+#other-details .other-dm-message__meta {
+  color: #6e665a;
+  font-size: calc(var(--desc, 9px) + 1px);
+}
+
+#other-details .other-dm-empty {
+  margin: 0;
+  padding: 8px 4px;
+  color: #6e665a;
+  font-size: calc(var(--desc, 9px) + 2px);
+}
+
+/* ---------- popup ---------- */
+
+.dmMessageDialog {
+  width: min(calc(100% - 32px), 560px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.dmMessageDialog::backdrop {
+  background: rgba(5, 7, 9, .72);
+}
+
+.dm-message-modal {
+  width: 100%;
+}
+
+.dm-message-modal .hp-modal__header {
+  align-items: flex-start;
+}
+
+.dm-message-modal__title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: calc(clamp(19px, 5vw, 25px) + 2px);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.dm-message-modal__subtitle {
+  margin: 4px 0 0;
+  color: var(--hp-soft);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.dm-message-modal__parts {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.dm-message-modal__part + .dm-message-modal__part {
+  padding-top: 12px;
+  border-top: 1px solid var(--hp-line);
+}
+
+.dm-message-modal__heading {
+  display: block;
+  margin: 0 0 6px;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.dm-message-modal__image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  margin-bottom: 8px;
+  object-fit: cover;
+  border: 1px solid var(--hp-edge);
+  border-radius: 5px;
+}
+
+.dm-message-modal__part p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dm-message-modal__part p:last-child {
+  margin-bottom: 0;
+}
+
+.dm-message-modal__more {
+  margin: 10px 0 0;
+  color: var(--hp-soft);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.dm-message-modal__history .dm-message-modal__heading {
+  margin-bottom: 8px;
+}
+
+.dm-message-modal__answers {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-message-modal__answer {
+  padding-left: 9px;
+  border-left: 3px solid var(--hp-blue);
+}
+
+.dm-message-modal__answer--approved { border-left-color: #4f7a3a; }
+.dm-message-modal__answer--rejected { border-left-color: #8b3b31; }
+
+.dm-message-modal__answerHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+
+.dm-message-modal__answerHead small {
+  color: var(--hp-soft);
+}
+
+.dm-message-modal__answer p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dm-message-modal__form {
+  margin-top: 14px;
+}
+
+.dm-message-modal__reply {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.dm-message-modal__reply textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 9px 10px;
+  border: 1px solid var(--hp-edge);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .14);
+  color: var(--hp-ink);
+  font: inherit;
+  font-size: 16px; /* no zoom on iOS */
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.dm-message-modal__reply textarea:focus-visible {
+  outline: 2px solid var(--hp-gold);
+  outline-offset: 1px;
+}
+
+.dm-message-modal__status {
+  min-height: 1.2em;
+  margin: 0 0 8px;
+  color: var(--hp-soft);
+  font-size: 13px;
+}
+
+.dm-message-modal__status.is-error {
+  color: #8b2f25;
+}
+
+.dm-message-modal__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dm-message-modal__actions .hp-button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+
+@media (max-width: 360px) {
+  .dm-message-modal__actions {
+    grid-template-columns: 1fr;
+  }
+}
