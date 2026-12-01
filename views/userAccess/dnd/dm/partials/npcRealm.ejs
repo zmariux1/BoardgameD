@@ -1,0 +1,811 @@
+<%
+    // =====================================================================
+    // NPC REALM: continent -> towns -> NPC (date reale din campaign.continents)
+    // Controllerul trimite `npcRealmContinents` (dmOverviewController.js).
+    // Mapare UI: continent = dropdown (.npcRealm__regionName), town.region = tab/panou
+    // "regiune", town = tab "oraș", NPC = card.
+    // Câmpurile care NU există în schema campainOverview.js rămân hardcodate
+    // (icon regiune/oraș, descriere, imagine hartă, portret, badge, status,
+    // icon profesie) prin valorile implicite din npcRealmDefaults.
+    // `npcRealmDemoData` de mai jos e păstrat doar ca referință de format;
+    // nu mai este randat.
+    // =====================================================================
+    const npcRealmDemoData = {
+        continent: { index: 'aerendal', name: 'Aerendal' },
+        regions: [
+            {
+                index: 'rivermoor',
+                name: 'Rivermoor',
+                icon: 'fa-brands fa-fort-awesome',
+                description: 'A prosperous region known for its trade and fertile lands.',
+                questCount: 7,
+                mapImage: '/img/dnd/realm/rivermoor.png',
+                cities: [
+                    {
+                        index: 'rivergate',
+                        name: 'Rivergate',
+                        icon: 'fa-brands fa-fort-awesome',
+                        npcs: [
+                            { index: 'elena-maris', name: 'Elena Maris', profession: 'Merchant', professionIcon: 'fa-solid fa-sack-dollar', portrait: '/img/dnd/npc/elena-maris.png', badge: 'ally', questCount: 2, status: 'active' },
+                            { index: 'brother-alric', name: 'Brother Alric', profession: 'Priest', professionIcon: 'fa-solid fa-sun', portrait: '/img/dnd/npc/brother-alric.png', badge: 'neutral', questCount: 1, status: 'active' },
+                            { index: 'dorn-blackwell', name: 'Dorn Blackwell', profession: 'Guard', professionIcon: 'fa-solid fa-shield-halved', portrait: '/img/dnd/npc/dorn-blackwell.png', badge: 'hostile', questCount: 0, status: 'active' }
+                        ]
+                    },
+                    {
+                        index: 'millbrook',
+                        name: 'Millbrook',
+                        icon: 'fa-brands fa-fort-awesome',
+                        npcs: [
+                            { index: 'hobb-tanner', name: 'Hobb Tanner', profession: 'Miller', professionIcon: 'fa-solid fa-wheat-awn', portrait: '/img/dnd/npc/hobb-tanner.png', badge: 'ally', questCount: 1, status: 'active' }
+                        ]
+                    },
+                    {
+                        index: 'oakenshield',
+                        name: 'Oakenshield',
+                        icon: 'fa-brands fa-fort-awesome',
+                        npcs: [
+                            { index: 'lady-corwen', name: 'Lady Corwen', profession: 'Noble', professionIcon: 'fa-solid fa-crown', portrait: '/img/dnd/npc/lady-corwen.png', badge: 'neutral', questCount: 2, status: 'active' }
+                        ]
+                    }
+                ]
+            },
+            {
+                index: 'stormpeak',
+                name: 'Stormpeak',
+                icon: 'fa-solid fa-mountain',
+                description: 'Frozen highlands where dwarven forges never cool.',
+                questCount: 4,
+                mapImage: '/img/dnd/realm/stormpeak.png',
+                cities: [
+                    {
+                        index: 'frosthelm',
+                        name: 'Frosthelm',
+                        icon: 'fa-solid fa-snowflake',
+                        npcs: [
+                            { index: 'thrain-ironforge', name: 'Thrain Ironforge', profession: 'Smith', professionIcon: 'fa-solid fa-hammer', portrait: '/img/dnd/npc/thrain-ironforge.png', badge: 'neutral', questCount: 1, status: 'active' },
+                            { index: 'sylvara-moonwhisper', name: 'Sylvara Moonwhisper', profession: 'Wizard', professionIcon: 'fa-solid fa-book-open', portrait: '/img/dnd/npc/sylvara-moonwhisper.png', badge: 'arcane', questCount: 3, status: 'active' }
+                        ]
+                    },
+                    {
+                        index: 'stonebridge',
+                        name: 'Stonebridge',
+                        icon: 'fa-solid fa-gear',
+                        npcs: [
+                            { index: 'grenda-stonefist', name: 'Grenda Stonefist', profession: 'Mason', professionIcon: 'fa-solid fa-trowel-bricks', portrait: '/img/dnd/npc/grenda-stonefist.png', badge: 'ally', questCount: 0, status: 'active' }
+                        ]
+                    }
+                ]
+            },
+            {
+                index: 'sunset-vale',
+                name: 'Sunset Vale',
+                icon: 'fa-solid fa-sun',
+                description: 'Golden fields and quiet roads, watched by old knightly orders.',
+                questCount: 3,
+                mapImage: '/img/dnd/realm/sunset-vale.png',
+                cities: [
+                    {
+                        index: 'goldenbrook',
+                        name: 'Goldenbrook',
+                        icon: 'fa-solid fa-sun',
+                        npcs: [
+                            { index: 'mira-holdfast', name: 'Mira Holdfast', profession: 'Innkeeper', professionIcon: 'fa-solid fa-mug-hot', portrait: '/img/dnd/npc/mira-holdfast.png', badge: 'ally', questCount: 0, status: 'active' },
+                            { index: 'captain-vorn', name: 'Captain Vorn', profession: 'Knight', professionIcon: 'fa-solid fa-chess-knight', portrait: '/img/dnd/npc/captain-vorn.png', badge: 'hostile', questCount: 1, status: 'active' }
+                        ]
+                    },
+                    {
+                        index: 'westhaven',
+                        name: 'Westhaven',
+                        icon: 'fa-brands fa-fort-awesome',
+                        npcs: [
+                            { index: 'oren-saltby', name: 'Oren Saltby', profession: 'Fisher', professionIcon: 'fa-solid fa-fish', portrait: '/img/dnd/npc/oren-saltby.png', badge: 'neutral', questCount: 1, status: 'inactive' }
+                        ]
+                    }
+                ]
+            },
+            {
+                index: 'shadowfen',
+                name: 'Shadowfen',
+                icon: 'fa-solid fa-tree',
+                description: 'Mist-choked marshes where few travelers return unchanged.',
+                questCount: 5,
+                mapImage: '/img/dnd/realm/shadowfen.png',
+                cities: [
+                    {
+                        index: 'mirewatch',
+                        name: 'Mirewatch',
+                        icon: 'fa-solid fa-tree',
+                        npcs: [
+                            { index: 'old-maeve', name: 'Old Maeve', profession: 'Hermit', professionIcon: 'fa-solid fa-leaf', portrait: '/img/dnd/npc/old-maeve.png', badge: 'arcane', questCount: 2, status: 'active' },
+                            { index: 'silas-crowe', name: 'Silas Crowe', profession: 'Smuggler', professionIcon: 'fa-solid fa-mask', portrait: '/img/dnd/npc/silas-crowe.png', badge: 'hostile', questCount: 1, status: 'active' }
+                        ]
+                    },
+                    {
+                        index: 'blackwater',
+                        name: 'Blackwater',
+                        icon: 'fa-solid fa-water',
+                        npcs: [
+                            { index: 'nessa-reed', name: 'Nessa Reed', profession: 'Guide', professionIcon: 'fa-solid fa-compass', portrait: '/img/dnd/npc/nessa-reed.png', badge: 'ally', questCount: 1, status: 'active' }
+                        ]
+                    }
+                ]
+            }
+        ]
+    };
+
+    const npcBadgeInfo = {
+        ally: { label: 'Ally', inner: 'fa-solid fa-plus' },
+        neutral: { label: 'Neutral', inner: 'fa-solid fa-cross' },
+        hostile: { label: 'Hostile', inner: 'fa-solid fa-xmark' },
+        arcane: { label: 'Arcane', inner: 'fa-solid fa-gem' }
+    };
+
+    const getRegionStats = (region) => {
+        const cities = Array.isArray(region.cities) ? region.cities : [];
+        return {
+            cities: cities.length,
+            npcs: cities.reduce((total, city) => total + (Array.isArray(city.npcs) ? city.npcs.length : 0), 0),
+            quests: Number(region.questCount) || 0
+        };
+    };
+
+    // ---- valori hardcodate pentru câmpurile lipsă din schemă ----
+    const npcRealmDefaults = {
+        regionIcon: 'fa-solid fa-earth-europe',
+        regionDescription: 'No description available for this continent yet.',
+        regionMapImage: '/img/dnd/realm/rivermoor.png',
+        cityIcon: 'fa-brands fa-fort-awesome',
+        portraitDir: '/img/dnd/npc/',
+        badge: 'neutral',
+        status: 'active',
+        professionIcon: 'fa-solid fa-user'
+    };
+    const professionIcons = {
+        merchant: 'fa-solid fa-sack-dollar',
+        priest: 'fa-solid fa-sun',
+        guard: 'fa-solid fa-shield-halved',
+        miller: 'fa-solid fa-wheat-awn',
+        noble: 'fa-solid fa-crown',
+        smith: 'fa-solid fa-hammer',
+        blacksmith: 'fa-solid fa-hammer',
+        wizard: 'fa-solid fa-book-open',
+        mason: 'fa-solid fa-trowel-bricks',
+        innkeeper: 'fa-solid fa-mug-hot',
+        knight: 'fa-solid fa-chess-knight',
+        fisher: 'fa-solid fa-fish',
+        hermit: 'fa-solid fa-leaf',
+        smuggler: 'fa-solid fa-mask',
+        guide: 'fa-solid fa-compass'
+    };
+
+    // ---- date reale: campaign.continents -> structura folosită de template ----
+    const realmContinents = typeof npcRealmContinents !== 'undefined' && Array.isArray(npcRealmContinents)
+        ? npcRealmContinents
+        : [];
+    const toRegionSlug = (value, fallback) =>
+        String(value || '').trim().toLowerCase().replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || fallback;
+    const mapTown = (town) => ({
+            index: town.id,
+            dbId: town.dbId,
+            name: town.name,
+            icon: npcRealmDefaults.cityIcon,             // hardcodat
+            npcs: (town.npcs || []).map((npc) => {
+                const details = [
+                    npc.race,
+                    npc.className,
+                    npc.level !== null ? `Lv ${npc.level}` : ''
+                ].filter(Boolean).join(' · ');
+                return {
+                    index: npc.id,
+                    dbId: npc.dbId,
+                    name: npc.name,
+                    profession: npc.profession || npc.className || '—',
+                    professionIcon: professionIcons[String(npc.profession || '').trim().toLowerCase()] ||
+                        npcRealmDefaults.professionIcon,
+                    details,
+                    searchText: [npc.profession, npc.race, npc.className].filter(Boolean).join(' '),
+                    portrait: `${npcRealmDefaults.portraitDir}${npc.id}.png`, // hardcodat (convenție)
+                    badge: npcRealmDefaults.badge,       // hardcodat
+                    questCount: npc.questCount,
+                    status: npcRealmDefaults.status      // hardcodat
+                };
+            })
+    });
+
+    // continent (dropdown) -> regiuni (town.region, tab + panou) -> orașe -> NPC
+    const npcContinents = realmContinents.map((continent) => {
+        const regionsByKey = new Map();
+        (continent.towns || []).forEach((town) => {
+            const regionName = String(town.region || '').trim() || 'Unknown';
+            const regionKey = toRegionSlug(regionName, 'unknown');
+            if (!regionsByKey.has(regionKey)) {
+                regionsByKey.set(regionKey, {
+                    // id unic în pagină: același nume de regiune poate exista pe mai multe continente
+                    index: `${continent.id}--${regionKey}`,
+                    continentIndex: continent.id,
+                    continentDbId: continent.dbId,
+                    name: regionName,
+                    icon: npcRealmDefaults.regionIcon,               // hardcodat
+                    description: npcRealmDefaults.regionDescription, // hardcodat
+                    questCount: 0,
+                    mapImage: npcRealmDefaults.regionMapImage,       // hardcodat
+                    cities: []
+                });
+            }
+            const region = regionsByKey.get(regionKey);
+            const city = mapTown(town);
+            region.cities.push(city);
+            region.questCount += city.npcs.reduce((sum, npc) => sum + (Number(npc.questCount) || 0), 0);
+        });
+        return {
+            index: continent.id,
+            name: continent.name,
+            regions: Array.from(regionsByKey.values())
+        };
+    });
+    const npcRegions = npcContinents.flatMap((continent) => continent.regions);
+    const npcRealmData = {
+        continent: { index: 'realm', name: (typeof campaign !== 'undefined' && campaign.name) || 'Realm' },
+        regions: npcRegions
+    };
+    const activeContinent = npcContinents.find((continent) => continent.regions.length) || npcContinents[0] || null;
+    const activeRegion = activeContinent ? (activeContinent.regions[0] || null) : null;
+    const activeRegionStats = activeRegion ? getRegionStats(activeRegion) : { cities: 0, npcs: 0, quests: 0 };
+    const placeholderImage = (text) =>
+        `https://placehold.co/600x400/0f131a/e3c48a?text=${encodeURIComponent(text || '')}`;
+
+    // ---- DM edit (popup): only the owner of the campaign ----
+    const canEditRealm = typeof isOwner !== 'undefined' && isOwner === true &&
+        typeof campaign !== 'undefined' && !!campaign && !!campaign._id;
+    const realmEditOptions = typeof npcRealmEditOptions !== 'undefined' && npcRealmEditOptions
+        ? npcRealmEditOptions
+        : { professions: [], affiliations: [] };
+    const realmEditData = canEditRealm ? {
+        updateUrl: `/dnd/dmOverview/${campaign._id}/realm/`,
+        createUrl: `/dnd/dmOverview/${campaign._id}/realm/create/`,
+        professions: realmEditOptions.professions || [],
+        affiliations: realmEditOptions.affiliations || [],
+        continents: realmContinents.map((continent) => ({
+            id: continent.dbId,
+            domId: continent.id,
+            name: continent.name,
+            regions: Array.from(new Set((continent.towns || []).map((town) => town.region))),
+            towns: (continent.towns || []).map((town) => ({
+                id: town.dbId,
+                name: town.name,
+                region: town.region,
+                bandits: town.bandits,
+                war: town.war
+            }))
+        })),
+        npcs: Object.fromEntries(realmContinents.flatMap((continent) => (continent.towns || []).flatMap((town) =>
+            (town.npcs || []).map((npc) => [npc.dbId, {
+                id: npc.dbId,
+                townId: town.dbId,
+                name: npc.name,
+                race: npc.race,
+                className: npc.className,
+                profession: npc.profession,
+                level: npc.level,
+                isVisible: npc.isVisible,
+                affiliationCategory: npc.affiliationCategory,
+                affiliationName: npc.affiliationName,
+                appearance: npc.appearance
+            }]))))
+    } : null;
+    const editButton = (kind, label, attributes) => canEditRealm
+        ? `<button type="button" class="npcRealm__edit" data-realm-edit="${kind}" ${attributes} aria-label="${label}" title="${label}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`
+        : '';
+    // DM: "add" triggers (npcRealm.js opens the same popup in create mode)
+    const createButton = (kind, label, attributes = '', className = 'npcRealm__add', text = '') => canEditRealm
+        ? `<button type="button" class="${className}" data-realm-create="${kind}" ${attributes} aria-label="${label}" title="${label}"><i class="fa-solid fa-plus" aria-hidden="true"></i>${text ? `<span>${text}</span>` : ''}</button>`
+        : '';
+    const attr = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+%>
+
+<section class="npcRealm" aria-labelledby="npcRealmTitle">
+
+    <!-- =====================================================
+         SUMMARY CONTINENT
+    ====================================================== -->
+    <div class="npcRealm__panel npcRealm__summary">
+        <span class="npcRealm__corner npcRealm__corner--tl" aria-hidden="true"></span>
+        <span class="npcRealm__corner npcRealm__corner--tr" aria-hidden="true"></span>
+        <span class="npcRealm__corner npcRealm__corner--bl" aria-hidden="true"></span>
+        <span class="npcRealm__corner npcRealm__corner--br" aria-hidden="true"></span>
+        <span class="npcRealm__edgeGem npcRealm__edgeGem--top" aria-hidden="true"></span>
+        <span class="npcRealm__edgeGem npcRealm__edgeGem--bottom" aria-hidden="true"></span>
+
+        <header class="npcRealm__header">
+            <div class="npcRealm__brand">
+                <div class="npcRealm__emblem" aria-hidden="true">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="npcRealm__titles">
+                    <h2 id="npcRealmTitle" class="npcRealm__title">NPCs</h2>
+                    <p class="npcRealm__subtitle">Discover the people of the realm</p>
+                </div>
+            </div>
+
+            <div class="npcRealm__tools">
+                <label class="npcRealm__search">
+                    <span class="npcRealm__srOnly">Search NPCs</span>
+                    <i class="fa-solid fa-magnifying-glass npcRealm__searchIcon" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        class="npcRealm__searchInput"
+                        placeholder="Search NPCs…"
+                        autocomplete="off"
+                        data-npc-search
+                    >
+                </label>
+
+                <div class="npcRealm__filter">
+                    <button
+                        type="button"
+                        class="npcRealm__filterButton"
+                        aria-label="Filtrează NPC-urile"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="npcRealmFilterMenu"
+                        data-npc-filter-toggle
+                    >
+                        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="npcRealm__filterMenu" id="npcRealmFilterMenu" hidden data-npc-filter-menu>
+                        <p class="npcRealm__filterTitle">Badge</p>
+                        <% Object.keys(npcBadgeInfo).forEach((badgeKey) => { %>
+                            <label class="npcRealm__filterOption">
+                                <input type="checkbox" value="<%= badgeKey %>" checked data-npc-filter-badge>
+                                <span class="npcRealm__badge npcRealm__badge--<%= badgeKey %> npcRealm__badge--inline" aria-hidden="true">
+                                    <i class="fa-solid fa-shield"></i>
+                                    <i class="<%= npcBadgeInfo[badgeKey].inner %> npcRealm__badgeInner"></i>
+                                </span>
+                                <span><%= npcBadgeInfo[badgeKey].label %></span>
+                            </label>
+                        <% }); %>
+                    </div>
+                </div>
+                <%- createButton('npc', 'New NPC', '', 'npcRealm__addTool', 'NPC') %>
+            </div>
+        </header>
+
+        <% if (activeContinent) {
+            const heroRegion = activeRegion || {
+                name: activeContinent.name,
+                icon: npcRealmDefaults.regionIcon,
+                description: npcRealmDefaults.regionDescription,
+                mapImage: npcRealmDefaults.regionMapImage
+            };
+        %>
+            <div class="npcRealm__hero" id="npcRealmHero" aria-live="polite">
+                <div class="npcRealm__map">
+                    <img
+                        src="<%= heroRegion.mapImage %>"
+                        alt="Harta regiunii <%= heroRegion.name %>"
+                        class="npcRealm__mapImage"
+                        data-npc-hero-map
+                        onerror="this.onerror=null;this.hidden=true;this.parentNode.classList.add('is-missing')"
+                    >
+                    <%# Shown only when the map image is missing (npcRealm.js updates it per region) %>
+                    <span class="npcRealm__mapLabel" data-npc-hero-map-label><%= heroRegion.name %></span>
+                </div>
+
+                <div class="npcRealm__info">
+                    <div class="npcRealm__castle" aria-hidden="true"></div>
+
+                    <div class="npcRealm__infoTop">
+                        <div class="npcRealm__crest" aria-hidden="true">
+                            <i class="<%= heroRegion.icon %>" data-npc-hero-icon></i>
+                        </div>
+                        <div>
+                            <label class="npcRealm__srOnly" for="npcRealmContinentSelect">Continent</label>
+                            <div class="npcRealm__continentRow">
+                                <select
+                                    id="npcRealmContinentSelect"
+                                    class="npcRealm__regionName"
+                                    data-npc-continent-select
+                                >
+                                    <% npcContinents.forEach((continent) => { %>
+                                        <option
+                                            value="<%= continent.index %>"
+                                            <%= continent === activeContinent ? 'selected' : '' %>
+                                        ><%= continent.name %></option>
+                                    <% }); %>
+                                </select>
+                                <%- editButton('continent', 'Edit continent', 'data-realm-from-select') %>
+                                <%- createButton('continent', 'New continent', '', 'npcRealm__edit npcRealm__edit--add') %>
+                            </div>
+                            <p class="npcRealm__regionSub" data-npc-hero-name><%= activeRegion ? activeRegion.name : '' %></p>
+                            <p class="npcRealm__regionDesc" data-npc-hero-desc><%= heroRegion.description %></p>
+                        </div>
+                    </div>
+
+                    <p class="npcRealm__overviewLabel"><span>Region Overview</span></p>
+
+                    <ul class="npcRealm__stats">
+                        <li class="npcRealm__stat">
+                            <i class="fa-brands fa-fort-awesome" aria-hidden="true"></i>
+                            <span data-npc-hero-cities><%= activeRegionStats.cities %></span> Cities
+                        </li>
+                        <li class="npcRealm__stat">
+                            <i class="fa-solid fa-users" aria-hidden="true"></i>
+                            <span data-npc-hero-npcs><%= activeRegionStats.npcs %></span> NPCs
+                        </li>
+                        <li class="npcRealm__stat">
+                            <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                            <span data-npc-hero-quests><%= activeRegionStats.quests %></span> Quests
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <nav class="npcRealm__regionTabs" aria-label="Regiuni">
+                <% npcRegions.forEach((region) => {
+                    const regionStats = getRegionStats(region);
+                    const isActiveRegion = region === activeRegion;
+                    const isInActiveContinent = region.continentIndex === activeContinent.index;
+                %>
+                    <button
+                        type="button"
+                        class="npcRealm__tab npcRealm__regionTab<%= isActiveRegion ? ' npcRealm__tab--active' : '' %>"
+                        aria-pressed="<%= isActiveRegion ? 'true' : 'false' %>"
+                        aria-controls="npcRegion-<%= region.index %>"
+                        data-npc-region-tab="<%= region.index %>"
+                        data-npc-continent="<%= region.continentIndex %>"
+                        <%= isInActiveContinent ? '' : 'hidden' %>
+                        data-name="<%= region.name %>"
+                        data-description="<%= region.description %>"
+                        data-icon="<%= region.icon %>"
+                        data-map="<%= region.mapImage %>"
+                        data-cities="<%= regionStats.cities %>"
+                        data-npcs="<%= regionStats.npcs %>"
+                        data-quests="<%= regionStats.quests %>"
+                    >
+                        <i class="<%= region.icon %> npcRealm__tabIcon" aria-hidden="true"></i>
+                        <span><%= region.name %></span>
+                    </button>
+                <% }); %>
+            </nav>
+        <% } %>
+    </div>
+
+    <p class="npcRealm__empty" hidden data-npc-empty>Niciun NPC găsit</p>
+    <% if (!npcContinents.length) { %>
+        <p class="npcRealm__empty">Campania nu are încă continente, orașe sau NPC-uri.</p>
+        <% if (canEditRealm) { %>
+            <div class="npcRealm__startActions">
+                <%- createButton('continent', 'New continent', '', 'npcRealm__addTool', 'Continent') %>
+                <%- createButton('town', 'New town', '', 'npcRealm__addTool', 'Town') %>
+                <%- createButton('npc', 'New NPC', '', 'npcRealm__addTool', 'NPC') %>
+            </div>
+        <% } %>
+    <% } %>
+    <% npcContinents.forEach((continent) => { if (!continent.regions.length) { %>
+        <p
+            class="npcRealm__empty"
+            data-npc-continent-empty="<%= continent.index %>"
+            <%= continent === activeContinent ? '' : 'hidden' %>
+        >Nicio regiune sau oraș în <%= continent.name %></p>
+    <% } }); %>
+
+    <!-- =====================================================
+         PANOURI REGIUNI
+    ====================================================== -->
+    <% npcRegions.forEach((region) => {
+        const cities = Array.isArray(region.cities) ? region.cities : [];
+        const regionBodyId = `npcRegionBody-${region.index}`;
+    %>
+        <section
+            class="npcRealm__panel npcRealm__region"
+            id="npcRegion-<%= region.index %>"
+            aria-labelledby="npcRegionTitle-<%= region.index %>"
+            data-npc-region="<%= region.index %>"
+            data-npc-continent="<%= region.continentIndex %>"
+            <%= activeContinent && region.continentIndex === activeContinent.index ? '' : 'hidden' %>
+        >
+            <span class="npcRealm__corner npcRealm__corner--tl" aria-hidden="true"></span>
+            <span class="npcRealm__corner npcRealm__corner--tr" aria-hidden="true"></span>
+            <span class="npcRealm__corner npcRealm__corner--bl" aria-hidden="true"></span>
+            <span class="npcRealm__corner npcRealm__corner--br" aria-hidden="true"></span>
+
+            <header class="npcRealm__regionHeader">
+                <i class="<%= region.icon %> npcRealm__regionIcon" aria-hidden="true"></i>
+                <h3 class="npcRealm__regionTitle" id="npcRegionTitle-<%= region.index %>"><%= region.name %></h3>
+                <span class="npcRealm__headerLine" aria-hidden="true"></span>
+                <%- editButton('region', `Edit region ${attr(region.name)}`, `data-continent-id="${attr(region.continentDbId)}" data-region-name="${attr(region.name)}"`) %>
+                <button
+                    type="button"
+                    class="npcRealm__collapse"
+                    aria-expanded="true"
+                    aria-controls="<%= regionBodyId %>"
+                    data-npc-collapse
+                >
+                    <span><%= cities.length %> <%= cities.length === 1 ? 'City' : 'Cities' %></span>
+                    <i class="fa-solid fa-chevron-down npcRealm__chevron" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <div class="npcRealm__regionBody" id="<%= regionBodyId %>">
+                <%# Scroll row: the town tabs, then (DM) "+ New town" as the last item of the row %>
+                <div class="npcRealm__cityTabs">
+                <div class="npcRealm__cityTabList" role="tablist" aria-label="Orașe din <%= region.name %>">
+                    <% cities.forEach((city, cityIndex) => {
+                        const cityId = `${region.index}-${city.index}`;
+                    %>
+                        <button
+                            type="button"
+                            role="tab"
+                            class="npcRealm__tab npcRealm__cityTab<%= cityIndex === 0 ? ' npcRealm__tab--active' : '' %>"
+                            id="npcCityTab-<%= cityId %>"
+                            aria-selected="<%= cityIndex === 0 ? 'true' : 'false' %>"
+                            aria-controls="npcCityPanel-<%= cityId %>"
+                            tabindex="<%= cityIndex === 0 ? '0' : '-1' %>"
+                            data-npc-city-tab
+                        >
+                            <i class="<%= city.icon %> npcRealm__tabIcon" aria-hidden="true"></i>
+                            <span><%= city.name %></span>
+                        </button>
+                    <% }); %>
+                </div>
+                <%- createButton('town', `New town in ${attr(region.name)}`, `data-continent-id="${attr(region.continentDbId)}" data-region-name="${attr(region.name)}"`, 'npcRealm__tab npcRealm__addTown', 'New town') %>
+                </div>
+
+                <% cities.forEach((city, cityIndex) => {
+                    const cityId = `${region.index}-${city.index}`;
+                    const npcs = Array.isArray(city.npcs) ? city.npcs : [];
+                %>
+                    <div
+                        class="npcRealm__cityPanel"
+                        role="tabpanel"
+                        id="npcCityPanel-<%= cityId %>"
+                        aria-labelledby="npcCityTab-<%= cityId %>"
+                        tabindex="0"
+                        <%= cityIndex === 0 ? '' : 'hidden' %>
+                        data-npc-city-panel
+                    >
+                        <% if (canEditRealm) { %>
+                            <div class="npcRealm__cityBar">
+                                <span class="npcRealm__cityBarName"><i class="<%= city.icon %>" aria-hidden="true"></i> <%= city.name %></span>
+                                <%- editButton('town', `Edit town ${attr(city.name)}`, `data-town-id="${attr(city.dbId)}"`) %>
+                            </div>
+                        <% } %>
+                        <div class="npcRealm__cards">
+                            <% npcs.forEach((npc) => {
+                                const badge = npcBadgeInfo[npc.badge] ? npc.badge : 'neutral';
+                                const isActive = npc.status === 'active';
+                            %>
+                                <article
+                                    class="npcRealm__card"
+                                    data-npc-card
+                                    data-name="<%= npc.name %>"
+                                    data-profession="<%= npc.searchText || npc.profession %>"
+                                    data-badge="<%= badge %>"
+                                    <% if (canEditRealm) { %>
+                                        <%# DM: the whole card opens the edit popup (npcRealm.js) %>
+                                        data-realm-edit="npc"
+                                        data-npc-id="<%= npc.dbId %>"
+                                        role="button"
+                                        tabindex="0"
+                                        aria-label="Edit <%= npc.name %>"
+                                    <% } %>
+                                >
+                                    <div class="npcRealm__portrait">
+                                        <img
+                                            src="<%= npc.portrait %>"
+                                            alt="Portret <%= npc.name %>"
+                                            loading="lazy"
+                                            onerror="this.onerror=null;this.src='<%= placeholderImage(npc.name) %>'"
+                                        >
+                                    </div>
+
+                                    <div class="npcRealm__cardBody">
+                                        <div class="npcRealm__cardHead">
+                                            <h4 class="npcRealm__name"><%= npc.name %></h4>
+                                            <p class="npcRealm__role"<% if (npc.details) { %> title="<%= npc.details %>"<% } %>>
+                                                <i class="<%= npc.professionIcon %>" aria-hidden="true"></i>
+                                                <span><%= npc.profession %></span>
+                                            </p>
+                                        </div>
+
+                                        <span
+                                            class="npcRealm__badge npcRealm__badge--<%= badge %>"
+                                            role="img"
+                                            aria-label="<%= npcBadgeInfo[badge].label %>"
+                                            title="<%= npcBadgeInfo[badge].label %>"
+                                        >
+                                            <i class="fa-solid fa-shield" aria-hidden="true"></i>
+                                            <i class="<%= npcBadgeInfo[badge].inner %> npcRealm__badgeInner" aria-hidden="true"></i>
+                                        </span>
+
+                                        <div class="npcRealm__meta">
+                                            <span class="npcRealm__quests" title="Quests">
+                                                <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                                                <span><%= Number(npc.questCount) || 0 %></span>
+                                                <span class="npcRealm__srOnly">quests</span>
+                                            </span>
+                                            <span class="npcRealm__status npcRealm__status--<%= isActive ? 'active' : 'inactive' %>">
+                                                <span class="npcRealm__statusDot" aria-hidden="true"></span>
+                                                <%= isActive ? 'Active' : 'Inactive' %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </article>
+                            <% }); %>
+                            <% if (canEditRealm) { %>
+                                <%# DM: new NPC in this town (npcRealm.js, create mode) %>
+                                <button
+                                    type="button"
+                                    class="npcRealm__card npcRealm__card--add"
+                                    data-realm-create="npc"
+                                    data-town-id="<%= city.dbId %>"
+                                    aria-label="New NPC in <%= city.name %>"
+                                >
+                                    <span class="npcRealm__addIcon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+                                    <span class="npcRealm__addText">
+                                        <strong>New NPC</strong>
+                                        <small>in <%= city.name %></small>
+                                    </span>
+                                </button>
+                            <% } %>
+                        </div>
+                        <% if (!npcs.length && !canEditRealm) { %>
+                            <p class="npcRealm__empty">Niciun NPC în <%= city.name %></p>
+                        <% } %>
+                    </div>
+                <% }); %>
+                <% if (!cities.length) { %>
+                    <p class="npcRealm__empty">Niciun oraș în <%= region.name %></p>
+                <% } %>
+            </div>
+        </section>
+    <% }); %>
+
+    <% if (canEditRealm) { npcContinents.forEach((continent) => { %>
+        <%# DM: new region on this continent (shown with its continent, npcRealm.js) %>
+        <button
+            type="button"
+            class="npcRealm__addRegion"
+            data-realm-create="region"
+            data-continent-id="<%= realmContinents.find((item) => item.id === continent.index)?.dbId || '' %>"
+            data-npc-add-region="<%= continent.index %>"
+            <%= activeContinent && continent.index === activeContinent.index ? '' : 'hidden' %>
+        >
+            <span class="npcRealm__addIcon" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></span>
+            <span class="npcRealm__addText">
+                <strong>New region in <%= continent.name %></strong>
+                <small>A region is created with its first town.</small>
+            </span>
+        </button>
+    <% }); } %>
+
+    <% if (canEditRealm) { %>
+        <!-- =====================================================
+             DM EDIT POPUP: continent / region / town / NPC (npcRealm.js)
+        ====================================================== -->
+        <script type="application/json" id="npcRealmEditData"><%- JSON.stringify(realmEditData).replace(/</g, '\\u003c') %></script>
+
+        <dialog class="npcRealmEdit" id="npcRealmEditDialog" aria-labelledby="npcRealmEditTitle">
+            <form class="npcRealmEdit__form" method="dialog" novalidate data-realm-edit-form>
+                <header class="npcRealmEdit__head">
+                    <h3 class="npcRealmEdit__title" id="npcRealmEditTitle" data-realm-edit-title>Edit</h3>
+                    <button type="button" class="npcRealmEdit__close" aria-label="Close" data-realm-edit-close>
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </header>
+
+                <p class="npcRealmEdit__error" role="alert" hidden data-realm-edit-error></p>
+
+                <input type="hidden" name="continentId">
+                <input type="hidden" name="regionName">
+                <input type="hidden" name="townId">
+                <input type="hidden" name="npcId">
+
+                <label class="npcRealmEdit__field">
+                    <span>Name</span>
+                    <input type="text" name="name" maxlength="100" required>
+                </label>
+
+                <!-- Region: move all its towns to another continent -->
+                <fieldset class="npcRealmEdit__group" data-realm-kind="region town">
+                    <legend>Location</legend>
+                    <label class="npcRealmEdit__field">
+                        <span>Continent</span>
+                        <select name="targetContinentId" data-realm-continent></select>
+                    </label>
+                    <div data-realm-kind="town">
+                        <label class="npcRealmEdit__field">
+                            <span>Region</span>
+                            <select name="region" data-realm-region></select>
+                        </label>
+                        <label class="npcRealmEdit__field" hidden data-realm-new-region>
+                            <span>New region name</span>
+                            <input type="text" name="newRegion" maxlength="100">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- New region: its first town -->
+                <label class="npcRealmEdit__field" data-realm-kind="region-new">
+                    <span>First town</span>
+                    <input type="text" name="firstTown" maxlength="100" placeholder="Unknown">
+                </label>
+
+                <!-- Town -->
+                <fieldset class="npcRealmEdit__group npcRealmEdit__grid" data-realm-kind="town">
+                    <legend>Danger</legend>
+                    <label class="npcRealmEdit__field">
+                        <span>Bandits</span>
+                        <select name="bandits">
+                            <option value="">Not set</option>
+                            <option value="none">None</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>War</span>
+                        <select name="war">
+                            <option value="none">None</option>
+                            <option value="far">Far</option>
+                            <option value="close">Close</option>
+                        </select>
+                    </label>
+                </fieldset>
+
+                <!-- NPC -->
+                <fieldset class="npcRealmEdit__group" data-realm-kind="npc">
+                    <legend>Location</legend>
+                    <label class="npcRealmEdit__field">
+                        <span>Town</span>
+                        <select name="targetTownId" data-realm-town></select>
+                    </label>
+                    <p class="npcRealmEdit__hint" data-realm-hint-edit>Shops owned by this NPC move with them.</p>
+                    <p class="npcRealmEdit__hint" data-realm-hint-create hidden>No town: the NPC goes to the Unknown town, region and continent.</p>
+                </fieldset>
+                <fieldset class="npcRealmEdit__group npcRealmEdit__grid" data-realm-kind="npc">
+                    <legend>Details</legend>
+                    <label class="npcRealmEdit__field">
+                        <span>Race</span>
+                        <input type="text" name="race" maxlength="60">
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>Class</span>
+                        <input type="text" name="class" maxlength="60">
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>Profession</span>
+                        <select name="profession" data-realm-professions></select>
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>Level</span>
+                        <input type="number" name="level" min="1" max="30" inputmode="numeric">
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>Affiliation</span>
+                        <select name="affiliationCategory" data-realm-affiliations></select>
+                    </label>
+                    <label class="npcRealmEdit__field">
+                        <span>Affiliation name</span>
+                        <input type="text" name="affiliationName" maxlength="80">
+                    </label>
+                    <label class="npcRealmEdit__field npcRealmEdit__field--wide">
+                        <span>Appearance</span>
+                        <textarea name="appearance" rows="3" maxlength="1000"></textarea>
+                    </label>
+                    <label class="npcRealmEdit__check npcRealmEdit__field--wide">
+                        <input type="checkbox" name="isVisible">
+                        <span>Visible to the players</span>
+                    </label>
+                </fieldset>
+
+                <footer class="npcRealmEdit__actions">
+                    <button type="button" class="npcRealmEdit__button npcRealmEdit__button--quiet" data-realm-edit-close>Cancel</button>
+                    <button type="submit" class="npcRealmEdit__button">Save</button>
+                </footer>
+            </form>
+        </dialog>
+    <% } %>
+</section>

@@ -1,0 +1,89 @@
+<%
+    /*
+     * NOTIFICATION BELL (all standalone D&D pages)
+     * Include:  include('<path>/piese/notifications', { notifyMode: 'inline' })
+     * notifyMode: 'inline'   -> inside the page header / nav bar
+     *             'floating' -> fixed in the top right corner (pages without a header bar)
+     * Data: res.locals.dndNotifications (middleware/notifications/notificationMiddleware.js)
+     * CSS + JS are loaded once by this partial: /css/dnd/notifications.css, /js/dnd/notifications.js
+     */
+    const notifyData = typeof dndNotifications !== 'undefined' && dndNotifications ? dndNotifications : { items: [], count: 0 };
+    const notifyItems = notifyData.items || [];
+    const notifyCount = Number(notifyData.count) || 0;
+    const notifyFloating = typeof notifyMode !== 'undefined' && notifyMode === 'floating';
+    const notifyAgo = (date) => {
+        const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60000));
+        if (minutes < 1) return 'just now';
+        if (minutes < 60) return `${minutes} min ago`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} h ago`;
+        const days = Math.floor(hours / 24);
+        return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+    };
+%>
+<link rel="stylesheet" href="/css/dnd/notifications.css">
+
+<div class="dnd-notify<%= notifyFloating ? ' dnd-notify--floating' : '' %>" data-dnd-notify>
+    <button
+        class="dnd-notify__bell"
+        type="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-label="Notifications<%= notifyCount ? ` (${notifyCount} unresolved)` : '' %>"
+        data-notify-toggle
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 17h9l-1.2-1.7V10a3.3 3.3 0 1 0-6.6 0v5.3L7.5 17Z"/><path d="M10.2 19.3a2.1 2.1 0 0 0 3.6 0"/></svg>
+        <span class="dnd-notify__count" data-notify-count<%= notifyCount ? '' : ' hidden' %>><%= notifyCount > 99 ? '99+' : notifyCount %></span>
+    </button>
+
+    <section class="dnd-notify__panel" data-notify-panel hidden aria-label="Notifications">
+        <header class="dnd-notify__head">
+            <h2>Notifications</h2>
+            <span class="dnd-notify__head-count" data-notify-head-count><%= notifyCount %> unresolved</span>
+        </header>
+
+        <p class="dnd-notify__error" data-notify-error role="alert" hidden></p>
+
+        <ul class="dnd-notify__list" data-notify-list>
+            <% notifyItems.forEach((item) => { %>
+                <li class="dnd-notify__item dnd-notify__item--<%= item.type %>" data-notify-item>
+                    <div class="dnd-notify__body">
+                        <strong class="dnd-notify__title"><%= item.title || 'Notification' %></strong>
+                        <p class="dnd-notify__message"><%= item.message %></p>
+                        <% if (item.note) { %>
+                            <p class="dnd-notify__note">“<%= item.note %>”</p>
+                        <% } %>
+                        <small class="dnd-notify__meta"><%= [item.campaignName, notifyAgo(item.createdAt)].filter(Boolean).join(' · ') %></small>
+                    </div>
+                    <div class="dnd-notify__actions">
+                        <% if (item.requiresAction) { %>
+                            <form method="post" action="/dnd/notifications/<%= item.id %>/approve" data-notify-action>
+                                <button class="dnd-notify__action dnd-notify__action--approve" type="submit" aria-label="Approve: <%= item.message %>">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                                </button>
+                            </form>
+                            <form method="post" action="/dnd/notifications/<%= item.id %>/reject" data-notify-action>
+                                <button class="dnd-notify__action dnd-notify__action--reject" type="submit" aria-label="Reject: <%= item.message %>">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+                                </button>
+                            </form>
+                        <% } else { %>
+                            <form method="post" action="/dnd/notifications/<%= item.id %>/dismiss" data-notify-action>
+                                <button class="dnd-notify__action" type="submit" aria-label="Dismiss: <%= item.message %>">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+                </li>
+            <% }) %>
+        </ul>
+
+        <p class="dnd-notify__empty" data-notify-empty<%= notifyItems.length ? ' hidden' : '' %>>No unresolved notifications.</p>
+        <% if (notifyCount > notifyItems.length) { %>
+            <p class="dnd-notify__more">Showing the newest <%= notifyItems.length %>. Resolve them to see the rest.</p>
+        <% } %>
+    </section>
+</div>
+
+<script src="/js/dnd/notifications.js" defer></script>

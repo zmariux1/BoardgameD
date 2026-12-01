@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101514">
+  <title>DM Shop</title>
+    
+
+  <link rel="icon" href="img/title/">
+
+
+  <link rel="stylesheet" href="/css/dnd/char/playerShop.css">
+  <link rel="stylesheet" href="/css/dnd/piese/dnd_nav.css">
+
+
+  <script
+    type="module"
+    src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"
+  ></script>
+  <!-- Include jQuery library -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+</head>
+<body class="has-dnd-nav">
+  <%- include('../piese/dnd_nav', { userId, activeNav: 'myCampaigns' }) %>
+
+  <div class="app-shell">
+    <div class="app-frame">
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <div class="status-indicators">
+          <span class="signal"></span>
+          <span class="wifi"></span>
+          <span class="battery"><span></span></span>
+        </div>
+      </div>
+
+      <header class="app-header" data-screen="welcome" data-created-shop="<%= createdShopId %>" data-edit-shop="<%= editShopId %>">
+        <button class="header-action" id="header-left" type="button" aria-label="Open menu">
+          <svg class="header-icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="header-icon icon-back is-hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7"/></svg>
+        </button>
+
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="9"/>
+              <path d="M24 3v42M3 24h42M9.2 9.2l29.6 29.6M38.8 9.2 9.2 38.8"/>
+              <path d="m24 3 2.6 5.2L24 12l-2.6-3.8L24 3Zm21 21-5.2 2.6L36 24l3.8-2.6L45 24ZM24 45l-2.6-5.2L24 36l2.6 3.8L24 45ZM3 24l5.2-2.6L12 24l-3.8 2.6L3 24Z"/>
+            </svg>
+          </span>
+          <span class="brand-text">DM Shop</span>
+        </div>
+
+        <!-- Notifications: bell in dnd_nav (top bar) -->
+        <span class="header-action" aria-hidden="true"></span>
+      </header>
+
+      <main id="main-content" class="app-main">
+        <!-- ==================== WELCOME ==================== -->
+        <section class="screen screen--welcome" data-screen-content="welcome">
+          <div class="welcome-hero">
+            <img src="/img/dnd/shop/hero.png" alt="Fantasy medieval shop interior" class="welcome-hero__image">
+            <div class="welcome-hero__shade"></div>
+            <div class="welcome-hero__copy">
+              <h1>Welcome, DM</h1>
+              <p>Manage the shops, stock and items<br>of <%= campaignName %>.</p>
+            </div>
+          </div>
+
+          <div class="welcome-menu">
+            <button class="menu-card" type="button" data-go="shops">
+              <span class="menu-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M16 4c-4.4 0-8 3.4-8 7.8C8 17.6 16 28 16 28s8-10.4 8-16.2C24 7.4 20.4 4 16 4Z"/><circle cx="16" cy="12" r="3"/></svg>
+              </span>
+              <span class="menu-card__copy">
+                <strong>Shops</strong>
+                <small>Browse the shops of your world by<br>continent, region and town.</small>
+              </span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button class="menu-card" type="button" data-go="create-shop">
+              <span class="menu-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M5 13 7 6h18l2 7"/><path d="M5 13c0 2 1.6 3 3.7 3s3.6-1 3.6-3c0 2 1.6 3 3.7 3s3.7-1 3.7-3c0 2 1.5 3 3.6 3S27 15 27 13"/><path d="M7 16v10h18V16"/><path d="M13 26v-6h6v6"/></svg>
+              </span>
+              <span class="menu-card__copy">
+                <strong>Create Shop</strong>
+                <small>Set up a new shop, its keeper and<br>trading rules for your campaign.</small>
+              </span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button class="menu-card" type="button" data-go="create-item">
+              <span class="menu-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="m7 25 16-16"/><path d="m8 29 4-1 14-14-4-4L8 24l-2 5Z"/><path d="m21 7 4 4M24 4l4 3-3 3-4-3 3-3Z"/></svg>
+              </span>
+              <span class="menu-card__copy">
+                <strong>Create Item</strong>
+                <small>Build a new magic item with custom<br>properties.</small>
+              </span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SHOPS (continent -> region -> town -> shops) ==================== -->
+        <section class="screen screen--shops is-hidden" data-screen-content="shops">
+          <div class="paper-panel shops-panel">
+            <div class="section-heading">
+              <span class="section-heading__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M5 13 7 6h18l2 7"/><path d="M5 13c0 2 1.6 3 3.7 3s3.6-1 3.6-3c0 2 1.6 3 3.7 3s3.7-1 3.7-3c0 2 1.5 3 3.6 3S27 15 27 13"/><path d="M7 16v10h18V16"/><path d="M13 26v-6h6v6"/></svg>
+              </span>
+              <h1>Shops</h1>
+            </div>
+
+            <% if (flash) { %>
+              <div class="price-info-box shop-flash shop-flash--<%= flash.type %>" role="status">
+                <span class="price-info-box__icon" aria-hidden="true"><%= flash.type === 'error' ? '!' : '✓' %></span>
+                <p><%= flash.text %></p>
+              </div>
+            <% } %>
+            <% if (economyError) { %>
+              <div class="price-info-box shop-flash shop-flash--error" role="alert">
+                <span class="price-info-box__icon" aria-hidden="true">!</span>
+                <p>Shops cannot be loaded or saved: worldEconomyModel.js failed to load.</p>
+              </div>
+            <% } %>
+
+            <% const realmContinents = shopRealm.continents.filter((continent) => continent.regions.length); %>
+            <% if (realmContinents.length > 1) { %>
+              <label class="field-label" for="shops-continent">Continent</label>
+              <select class="field-control" id="shops-continent">
+                <% realmContinents.forEach((continent) => { %>
+                  <option value="<%= continent.id %>"><%= continent.name %></option>
+                <% }) %>
+              </select>
+            <% } %>
+
+            <% realmContinents.forEach((continent, continentIndex) => { %>
+              <div class="shop-continent" data-shop-continent="<%= continent.id %>"<%= continentIndex === 0 ? '' : ' hidden' %>>
+                <div class="filter-tabs shop-region-tabs" role="tablist" aria-label="Regions of <%= continent.name %>">
+                  <% continent.regions.forEach((region, regionIndex) => { %>
+                    <button class="filter-tab<%= regionIndex === 0 ? ' is-active' : '' %>" type="button" role="tab" aria-selected="<%= regionIndex === 0 %>" data-region-tab="<%= continent.id %>-<%= regionIndex %>"><%= region.name %></button>
+                  <% }) %>
+                </div>
+
+                <% continent.regions.forEach((region, regionIndex) => { %>
+                  <div class="shop-region" data-shop-region="<%= continent.id %>-<%= regionIndex %>"<%= regionIndex === 0 ? '' : ' hidden' %>>
+                    <% region.towns.forEach((town) => { %>
+                      <p class="shop-subtitle shop-town-title"><%= town.name %> <small>· <%= town.shops.length %> <%= town.shops.length === 1 ? 'shop' : 'shops' %></small></p>
+                      <% if (town.shops.length) { %>
+                        <div class="item-list shop-list">
+                          <% town.shops.forEach((shop) => { %>
+                            <button class="item-row shop-row<%= shop.isVisible ? '' : ' is-hidden-shop' %>" type="button" data-open-shop="<%= shop.id %>" data-shop-name="<%= shop.name %>" data-shop-owner="<%= shop.owner %>" data-shop-specs="<%= shop.specialization %>" data-shop-top="<%= shop.topSpecialization %>">
+                              <span class="item-thumb"><img src="/img/dnd/shop/hero.png" alt=""></span>
+                              <span class="item-meta"><strong><%= shop.name %></strong><small>Owner: <%= shop.owner %><%= shop.isVisible ? '' : ' · Hidden' %></small></span>
+                              <span class="chevron chevron--row" aria-hidden="true">›</span>
+                            </button>
+                          <% }) %>
+                        </div>
+                      <% } else { %>
+                        <p class="buy-empty-state shop-empty">No shops in <%= town.name %> yet.</p>
+                      <% } %>
+                    <% }) %>
+                  </div>
+                <% }) %>
+              </div>
+            <% }) %>
+
+            <% if (shopRealm.orphanShops.length) { %>
+              <p class="shop-subtitle shop-town-title">Unknown location</p>
+              <div class="item-list shop-list">
+                <% shopRealm.orphanShops.forEach((shop) => { %>
+                  <button class="item-row shop-row" type="button" data-open-shop="<%= shop.id %>" data-shop-name="<%= shop.name %>" data-shop-owner="<%= shop.owner %>" data-shop-specs="<%= shop.specialization %>" data-shop-top="<%= shop.topSpecialization %>">
+                    <span class="item-thumb"><img src="/img/dnd/shop/hero.png" alt=""></span>
+                    <span class="item-meta"><strong><%= shop.name %></strong><small>Owner: <%= shop.owner %></small></span>
+                    <span class="chevron chevron--row" aria-hidden="true">›</span>
+                  </button>
+                <% }) %>
+              </div>
+            <% } %>
+
+            <% if (!realmContinents.length && !shopRealm.orphanShops.length) { %>
+              <div class="limit-card"><p>This campaign has no towns yet.<br>Create a shop to add the first town.</p></div>
+            <% } %>
+
+            <button class="primary-button" type="button" data-go="create-shop">+ Create Shop</button>
+          </div>
+        </section>
+
+        <!-- ==================== ITEM LIST (selected shop) ==================== -->
+        <!-- Unlocked = in the shop stock. Locked = not in stock; the DM taps it to add it. -->
+        <section class="screen screen--item-list is-hidden" data-screen-content="item-list">
+          <div class="paper-panel item-list-panel">
+            <div class="section-heading">
+              <span class="section-heading__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v6M16 23v6M3 16h6M23 16h6M8 8l4 4M20 20l4 4M24 8l-4 4M12 20l-4 4"/></svg>
+              </span>
+              <h1 id="shop-items-name">Item List</h1>
+              <span class="shop-items-spec" id="shop-items-spec" title="Most profitable specialization"></span>
+            </div>
+
+            <div class="limit-card">
+              <p>Owner: <span id="shop-items-owner">—</span><br>In stock: <strong id="shop-items-count">0 / 0</strong> <span id="shop-items-count-note">specialization items</span><br>Tap a locked item to add it to the shop,<br>tap a stocked item to lock it again.</p>
+            </div>
+
+            <!-- Selected shop actions. Delete asks for confirmation (dmShop.js). -->
+            <div class="shop-actions">
+              <button class="primary-button shop-action" type="button" id="shop-edit-button">Edit shop</button>
+              <form id="shop-delete-form" method="post" action="">
+                <button class="primary-button shop-action shop-action--danger" type="submit">Delete shop</button>
+              </form>
+            </div>
+
+            <div class="buy-filter-row">
+              <input class="buy-search" id="shop-items-search" type="search" placeholder="Search items..." aria-label="Search items" autocomplete="off">
+              <select class="buy-category" id="shop-items-filter" aria-label="Filter items">
+                <option value="all">All items</option>
+                <option value="stock">In stock</option>
+                <option value="locked">Locked</option>
+                <option value="weapon">Weapons</option>
+                <option value="armor">Armor</option>
+                <option value="shields">Shields</option>
+                <option value="gear">Gear</option>
+                <option value="magic">Magic</option>
+              </select>
+            </div>
+
+            <div class="item-list" id="item-list">
+              <% shopCatalog.forEach((item) => { %>
+                <button class="item-row is-locked" type="button" data-type="<%= item.shopCategory %>" data-reference="<%= item.reference %>" data-index="<%= item.index %>" data-specs="<%= item.specs.join(' ') %>" aria-pressed="false">
+                  <span class="item-thumb"><img src="<%= item.imagePath %>" alt="" loading="lazy"></span>
+                  <span class="item-meta"><strong><%= item.name %></strong><small><%= item.itemType %><span class="item-price"> · <%= item.displayPrice %></span></small></span>
+                  <span class="visibility-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M3.5 12s3.2-5 8.5-5 8.5 5 8.5 5-3.2 5-8.5 5-8.5-5-8.5-5Z"/><circle cx="12" cy="12" r="2.1"/></svg></span>
+                  <span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="10" rx="1.5"/><path d="M8.5 10V7.5A3.5 3.5 0 0 1 12 4a3.5 3.5 0 0 1 3.5 3.5V10"/></svg></span>
+                </button>
+              <% }) %>
+              <!-- Moved by dmShop.js: items below it are outside this shop's specializations -->
+              <p class="item-list-divider" id="other-shops-divider" hidden>Found only in other shops</p>
+            </div>
+            <p class="buy-empty-state" id="shop-items-empty" hidden>No items match these filters.</p>
+          </div>
+          <script type="application/json" id="shop-stock-data"><%- JSON.stringify(shopStock).replace(/</g, '\\u003c') %></script>
+        </section>
+
+        <!-- ==================== CREATE SHOP (DM) ==================== -->
+        <section class="screen screen--create-shop is-hidden" data-screen-content="create-shop">
+          <div class="paper-panel create-panel">
+            <div class="create-heading">
+              <span class="create-heading__icon section-heading__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M5 13 7 6h18l2 7"/><path d="M5 13c0 2 1.6 3 3.7 3s3.6-1 3.6-3c0 2 1.6 3 3.7 3s3.7-1 3.7-3c0 2 1.5 3 3.6 3S27 15 27 13"/><path d="M7 16v10h18V16"/><path d="M13 26v-6h6v6"/></svg>
+              </span>
+              <div>
+                <h1 id="shop-form-title">Create Shop</h1>
+                <p id="shop-form-intro">Place a new shop in your campaign and<br>decide how players can trade with it.</p>
+              </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <% if (flash && flash.type === 'error') { %>
+              <div class="price-info-box shop-flash shop-flash--error" role="alert">
+                <span class="price-info-box__icon" aria-hidden="true">!</span>
+                <p><%= flash.text %></p>
+              </div>
+            <% } %>
+
+            <form id="create-shop-form" class="create-form" method="post" action="/dnd/dmOverview/<%= campaignId %>/dmShop/shops" data-create-action="/dnd/dmOverview/<%= campaignId %>/dmShop/shops" enctype="multipart/form-data">
+              <label class="field-label" for="shop-name">Shop Name</label>
+              <input class="field-control" id="shop-name" name="shopName" type="text" placeholder="The Gilded Anvil" autocomplete="off" required>
+
+              <!-- ===== Visibility ===== -->
+              <section class="modifier-card" aria-labelledby="shop-visibility-title">
+                <div class="shop-setting-head">
+                  <div class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M3.5 12s3.2-5 8.5-5 8.5 5 8.5 5-3.2 5-8.5 5-8.5-5-8.5-5Z"/><circle cx="12" cy="12" r="2.1"/></svg>
+                    </span>
+                    <h2 id="shop-visibility-title">Visibility</h2>
+                  </div>
+                  <label class="toggle-chip">
+                    <input type="checkbox" name="isVisible" value="1" checked>
+                    <span class="toggle-chip__face"><span class="toggle-chip__on">Visible</span><span class="toggle-chip__off">Hidden</span></span>
+                  </label>
+                </div>
+                <p class="modifier-help">Hidden shops are not shown to players until<br>you reveal them.</p>
+              </section>
+
+              <!-- ===== Specialization ===== -->
+              <details class="modifier-card shop-block" open>
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 10l1.5-5h13L20 10M4 10h16M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5V19h13v-6.5M10 19v-4h4v4"/></svg>
+                    </span>
+                    <h2>Specialization</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+                <p class="modifier-help">Types of items the shop sells and buys.<br>Pick one or more.</p>
+                <div class="chip-grid">
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="general" checked><span class="toggle-chip__face">General store<small class="chip-note">all items</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="weapons"><span class="toggle-chip__face">Blacksmith<small class="chip-note">weapons</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="armor"><span class="toggle-chip__face">Armorer<small class="chip-note">armor &amp; shields</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="ranged"><span class="toggle-chip__face">Bowyer &amp; fletcher<small class="chip-note">ranged, ammo</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="potions"><span class="toggle-chip__face">Alchemist<small class="chip-note">potions &amp; poisons</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="magic"><span class="toggle-chip__face">Arcane shop<small class="chip-note">magic items</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="scrolls"><span class="toggle-chip__face">Scribe<small class="chip-note">scrolls &amp; books</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="holy"><span class="toggle-chip__face">Temple shop<small class="chip-note">holy symbols, relics</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="tools"><span class="toggle-chip__face">Tinker<small class="chip-note">tools &amp; kits</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="adventuring-gear"><span class="toggle-chip__face">Outfitter<small class="chip-note">gear &amp; clothes</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="provisions"><span class="toggle-chip__face">Provisioner<small class="chip-note">food &amp; rations</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="mounts"><span class="toggle-chip__face">Stable<small class="chip-note">mounts &amp; vehicles</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="jewelry"><span class="toggle-chip__face">Jeweler<small class="chip-note">gems &amp; trade goods</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="specialization" value="black-market"><span class="toggle-chip__face">Black market<small class="chip-note">illegal &amp; rare</small></span></label>
+                </div>
+              </details>
+
+              <!-- ===== Trading ===== -->
+              <details class="modifier-card shop-block" open>
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+                    </span>
+                    <h2>Trading</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+
+                <div class="shop-setting-row">
+                  <span>Shop buys items</span>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="trade-buy" name="buyingEnabled" value="1" checked>
+                    <span class="toggle-chip__face"><span class="toggle-chip__on">On</span><span class="toggle-chip__off">Off</span></span>
+                  </label>
+                </div>
+                <div class="shop-setting-row">
+                  <span>Shop sells items</span>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="trade-sell" name="sellingEnabled" value="1" checked>
+                    <span class="toggle-chip__face"><span class="toggle-chip__on">On</span><span class="toggle-chip__off">Off</span></span>
+                  </label>
+                </div>
+
+                <!-- Trades with: repeatable rows (affiliation, refuse / accept only) -->
+                <div class="trades-with" id="trades-with-field">
+                  <p class="shop-subtitle">Trades with</p>
+                  <div class="repeat-list" data-repeat="tradesWith">
+                    <div class="repeat-row repeat-row--trades">
+                      <select class="field-control repeat-row__main" name="tradesWith[0][affiliation]" aria-label="Affiliation">
+                        <option value="" selected>Select an option</option>
+                        <% (tradeAffiliations || []).forEach((group) => { %>
+                          <optgroup label="<%= group.label %>">
+                            <% group.options.forEach((option) => { %>
+                              <option value="<%= option.value %>"><%= option.name %></option>
+                            <% }) %>
+                          </optgroup>
+                        <% }) %>
+                      </select>
+                      <select class="field-control repeat-row__second" name="tradesWith[0][rule]" aria-label="Rule">
+                        <option value="refuse">Refuses</option>
+                        <option value="accept-only">Accepts only</option>
+                      </select>
+                      <button class="filter-button repeat-btn" type="button" data-repeat-action="add" aria-label="Add another rule">+</button>
+                    </div>
+                  </div>
+                </div>
+
+
+                <div class="reveal-field" id="affiliation-field" hidden>
+                  <label class="field-label" for="shop-affiliation">Trades only with</label>
+                  <select class="field-control" id="shop-affiliation" name="affiliation">
+                    <option value="" selected>Select an option</option>
+                    <% (tradeAffiliations || []).forEach((group) => { %>
+                      <optgroup label="<%= group.label %>">
+                        <% group.options.forEach((option) => { %>
+                          <option value="<%= option.value %>"><%= option.name %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <p class="modifier-help" id="trade-mode-help">Shop buys and sells at normal prices.</p>
+              </details>
+
+              <!-- ===== Location ===== -->
+              <% const shopLoc = (typeof shopLocations !== 'undefined' && shopLocations) ? shopLocations : { continents: [], regions: [] }; %>
+              <% const hasTowns = shopLoc.regions.some((region) => region.towns.length); %>
+              <% const multiContinent = shopLoc.continents.length > 1; %>
+              <fieldset class="form-section">
+                <legend>Location</legend>
+                <label class="field-label" for="shop-town">Town</label>
+                <select class="field-control" id="shop-town" name="town" required>
+                  <% shopLoc.regions.forEach((region) => { if (!region.towns.length) return; %>
+                    <optgroup label="<%= region.name %><%= multiContinent ? ' · ' + region.continentName : '' %>">
+                      <% region.towns.forEach((town) => { %>
+                        <option value="<%= town.id %>" data-continent="<%= region.continentId %>"><%= town.name %></option>
+                      <% }) %>
+                    </optgroup>
+                  <% }) %>
+                  <option value="new"<%= hasTowns ? '' : ' selected' %>>+ New town</option>
+                </select>
+                <input type="hidden" id="shop-continent" name="continent" value="">
+
+                <!-- New town: name + continent (existing / new) + region (existing / new) -->
+                <div class="reveal-field" id="new-town-field" hidden>
+                  <label class="field-label" for="new-town-name">Town name</label>
+                  <input class="field-control" id="new-town-name" name="newTownName" type="text" placeholder="Brightwater" autocomplete="off">
+
+                  <label class="field-label" for="new-town-continent">Continent</label>
+                  <select class="field-control" id="new-town-continent" name="newTownContinent">
+                    <% shopLoc.continents.forEach((continent) => { %>
+                      <option value="<%= continent.id %>"><%= continent.name %></option>
+                    <% }) %>
+                    <option value="new">+ New continent</option>
+                  </select>
+                  <div class="reveal-field" id="new-continent-field" hidden>
+                    <label class="field-label" for="new-continent-name">Continent name</label>
+                    <input class="field-control" id="new-continent-name" name="newContinentName" type="text" placeholder="Eldoria" autocomplete="off">
+                  </div>
+
+                  <label class="field-label" for="new-town-region">Region</label>
+                  <select class="field-control" id="new-town-region" name="newTownRegion">
+                    <% shopLoc.continents.forEach((continent) => { continent.regions.forEach((regionName) => { %>
+                      <option value="<%= regionName %>" data-continent="<%= continent.id %>"><%= regionName %></option>
+                    <% }) }) %>
+                    <option value="new">+ New region</option>
+                  </select>
+                  <div class="reveal-field" id="new-region-field" hidden>
+                    <label class="field-label" for="new-region-name">Region name</label>
+                    <input class="field-control" id="new-region-name" name="newRegionName" type="text" placeholder="Silver Coast" autocomplete="off">
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- ===== Merchant configuration (NPC) ===== -->
+              <details class="modifier-card shop-block" open>
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg>
+                    </span>
+                    <h2>Merchant</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+
+                <label class="field-label" for="shop-npc">Assign NPC</label>
+                <select class="field-control" id="shop-npc" name="npcId">
+                  <% shopLoc.regions.forEach((region) => { region.towns.forEach((town) => { town.npcs.forEach((npc) => { %>
+                    <option value="<%= npc.id %>" data-town="<%= region.continentId %>|<%= town.id %>"><%= npc.name %><%= npc.profession ? ' · ' + npc.profession.replace(/_/g, ' ') : '' %></option>
+                  <% }) }) }) %>
+                  <option value="new">+ New NPC</option>
+                </select>
+
+                <div class="reveal-field" id="new-npc-field" hidden>
+                  <label class="field-label" for="new-npc-name">Name</label>
+                  <input class="field-control" id="new-npc-name" name="newNpcName" type="text" placeholder="Shopkeeper name" autocomplete="off">
+
+                  <div class="field-row">
+                    <div>
+                      <label class="field-label" for="new-npc-race">Race</label>
+                      <select class="field-control" id="new-npc-race" name="newNpcRace">
+                        <option>Human</option><option>Dwarf</option><option>Elf</option><option>Halfling</option><option>Gnome</option><option>Half-Orc</option><option>Tiefling</option>
+                      </select>
+                    </div>
+                    <div>
+                      <span class="field-label">Portrait</span>
+                      <div class="npc-image-pick">
+                        <label class="toggle-chip__face npc-image-btn" for="new-npc-image" id="new-npc-image-label">+ Add image</label>
+                        <span class="npc-image-check" id="new-npc-image-check" role="img" aria-label="Image selected" hidden>✓</span>
+                      </div>
+                      <!-- Sent only with the whole form submit (multipart). -->
+                      <input type="file" id="new-npc-image" name="newNpcImage" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+                    </div>
+                  </div>
+
+                  <label class="field-label" for="new-npc-appearance">Appearance</label>
+                  <textarea class="field-control" id="new-npc-appearance" name="newNpcAppearance" rows="2" placeholder="Stocky, soot-stained apron, one gold tooth..."></textarea>
+                </div>
+
+                <p class="shop-subtitle">Likes</p>
+                <div class="repeat-list" data-repeat="npcLikes">
+                  <div class="repeat-row repeat-row--single">
+                    <select class="field-control repeat-row__main" name="npcLikes[0]" data-char-pick aria-label="Liked character">
+                      <option value="" selected>Choose a character…</option>
+                      <% campaignCharacters.forEach((character) => { %>
+                        <option value="<%= character.id %>"><%= character.name %><%= character.className ? ' · ' + character.className : '' %></option>
+                      <% }) %>
+                    </select>
+                    <button class="filter-button repeat-btn" type="button" data-repeat-action="add" aria-label="Add another liked character">+</button>
+                  </div>
+                </div>
+
+                <p class="shop-subtitle">Dislikes &amp; grudges</p>
+                <div class="repeat-list" data-repeat="npcDislikes">
+                  <div class="repeat-row repeat-row--single">
+                    <select class="field-control repeat-row__main" name="npcDislikes[0]" data-char-pick aria-label="Disliked character">
+                      <option value="" selected>Choose a character…</option>
+                      <% campaignCharacters.forEach((character) => { %>
+                        <option value="<%= character.id %>"><%= character.name %><%= character.className ? ' · ' + character.className : '' %></option>
+                      <% }) %>
+                    </select>
+                    <button class="filter-button repeat-btn" type="button" data-repeat-action="add" aria-label="Add another disliked character">+</button>
+                  </div>
+                </div>
+
+                <label class="field-label" for="npc-purchase-power"><span class="coin-icon" aria-hidden="true">◎</span> Purchase power (gold)</label>
+                <input class="field-control" id="npc-purchase-power" name="purchasePower" type="number" inputmode="numeric" min="0" step="10" value="1500">
+                <div class="chip-grid gold-presets" role="group" aria-label="Purchase power presets">
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="100">Peddler<small class="chip-note">100 gp</small></button>
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="500">Village shop<small class="chip-note">500 gp</small></button>
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="1500">Town merchant<small class="chip-note">1,500 gp</small></button>
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="5000">City trader<small class="chip-note">5,000 gp</small></button>
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="15000">Guild merchant<small class="chip-note">15,000 gp</small></button>
+                  <button class="toggle-chip__face gold-preset" type="button" data-gold="50000">Merchant prince<small class="chip-note">50,000 gp</small></button>
+                </div>
+                <p class="modifier-help">The merchant can't buy from players once this<br>amount runs out.</p>
+              </details>
+
+              <!-- ===== Other services ===== -->
+              <details class="modifier-card shop-block">
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="m14 4 6 6M18 2l2 2-8.7 8.7-2-2L18 2Z"/><path d="m6 18 6-6M4 20l2.7-.5L8 16.2 5.3 13.5 2 14.8 4 20Z"/></svg>
+                    </span>
+                    <h2>Other Services</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+                <div class="chip-grid">
+                  <label class="toggle-chip"><input type="checkbox" name="services" value="crafting"><span class="toggle-chip__face">Custom crafting</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="services" value="repairs"><span class="toggle-chip__face">Repairs</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="services" value="enchanting"><span class="toggle-chip__face">Enchanting</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="services" value="identification"><span class="toggle-chip__face">Identification</span></label>
+                </div>
+              </details>
+
+              <!-- ===== Price factors ===== -->
+              <details class="modifier-card shop-block">
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7Zm14 0-3 7a3 3 0 0 0 6 0l-3-7ZM8 21h8"/></svg>
+                    </span>
+                    <h2>Price Factors</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+                <p class="modifier-help">Choose what influences the final price.</p>
+                <div class="chip-grid">
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="god-intervention" data-reveal="god-field"><span class="toggle-chip__face">God intervention<small class="chip-note">−50% to +50%</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="charisma" checked><span class="toggle-chip__face">Charisma modifier<small class="chip-note">Char CHA modifier · Recommended</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="owner-vibe" data-reveal="owner-vibe-field"><span class="toggle-chip__face">Owner vibe<small class="chip-note"><%= formatPoints(Math.min(...Object.values(shopPoints.ownerVibe))) %> to <%= formatPoints(Math.max(...Object.values(shopPoints.ownerVibe))) %> pt</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="npc-quests" data-points="<%= shopPoints.vendorQuests %>"><span class="toggle-chip__face">Quests done for vendor<small class="chip-note"><%= formatPoints(shopPoints.vendorQuests) %> pt / quest</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="char-reputation" data-points="<%= shopPoints.charReputation %>"><span class="toggle-chip__face">Local char reputation<small class="chip-note"><%= formatPoints(shopPoints.charReputation) %> pt / quest level</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="nearby-reputation" data-points="<%= shopPoints.nearbyTownReputation %>"><span class="toggle-chip__face">Nearby town reputation<small class="chip-note"><%= formatPoints(shopPoints.nearbyTownReputation) %> pt / quest level</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="negotiation-dice" data-reveal="dice-field"><span class="toggle-chip__face">Negotiation dice</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="negotiation-tolerance" data-reveal="tolerance-field"><span class="toggle-chip__face">Negotiation tolerance<small class="chip-note">pt / attempt</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="char-affiliation" data-reveal="char-affiliation-field"><span class="toggle-chip__face">Char affiliation<small class="chip-note">%</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="item-shortage" data-points="<%= shopPoints.itemShortage.pointsPer10Percent %>"><span class="toggle-chip__face">Item shortage<small class="chip-note"><%= formatPoints(shopPoints.itemShortage.pointsPer10Percent) %> pt / 10% missing</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="hassle-only-trade" data-multiplier="<%= shopPoints.hassleCostMultiplier %>"><span class="toggle-chip__face">Hassle vs only buy / sell<small class="chip-note">×<%= shopPoints.hassleCostMultiplier %> cost</small></span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="priceFactors" value="economy-vibe"><span class="toggle-chip__face">Global economy vibe</span></label>
+
+                </div>
+
+                <div class="reveal-field" id="god-field" hidden>
+                  <p class="shop-subtitle">God intervention</p>
+                  <div class="modifier-value" id="god-value">+ 0%</div>
+                  <div class="modifier-slider">
+                    <span class="modifier-end">−</span>
+                    <input id="god-slider" name="godIntervention" type="range" min="-50" max="50" step="1" value="0" aria-label="God intervention modifier">
+                    <span class="modifier-end">+</span>
+                  </div>
+                </div>
+
+                <!-- Char affiliation: repeatable rows (affiliation, intensity, effect) -->
+                <div class="reveal-field" id="char-affiliation-field" hidden>
+                  <p class="shop-subtitle">Char affiliation</p>
+                  <div class="repeat-list" data-repeat="charAffiliations">
+                    <div class="repeat-row repeat-row--affiliation">
+                      <select class="field-control repeat-row__main" name="charAffiliations[0][affiliation]" aria-label="Affiliation">
+                        <option value="" selected>Select an option</option>
+                        <% (tradeAffiliations || []).forEach((group) => { %>
+                          <optgroup label="<%= group.label %>">
+                            <% group.options.forEach((option) => { %>
+                              <option value="<%= option.value %>"><%= option.name %></option>
+                            <% }) %>
+                          </optgroup>
+                        <% }) %>
+                      </select>
+                      <select class="field-control repeat-row__second" name="charAffiliations[0][intensity]" aria-label="Intensity">
+                        <% Object.entries(affiliationPercent).forEach(([intensity, percent]) => { %>
+                          <option value="<%= intensity %>" data-percent="<%= percent %>"<%= intensity === 'medium' ? ' selected' : '' %>><%= intensity.charAt(0).toUpperCase() + intensity.slice(1) %> · <%= percent %>%</option>
+                        <% }) %>
+                      </select>
+                      <div class="repeat-row__effect">
+                        <label class="toggle-chip"><input type="radio" name="charAffiliations[0][effect]" value="increase" checked><span class="toggle-chip__face">▲ Increase</span></label>
+                        <label class="toggle-chip"><input type="radio" name="charAffiliations[0][effect]" value="decrease"><span class="toggle-chip__face">▼ Decrease</span></label>
+                      </div>
+                      <button class="filter-button repeat-btn" type="button" data-repeat-action="add" aria-label="Add another affiliation">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Negotiation dice -->
+                <div class="reveal-field" id="dice-field" hidden>
+                  <p class="shop-subtitle">Negotiation dice</p>
+                  <div class="dice-grid">
+                    <div class="dice-field">
+                      <label class="field-label" for="dice-min">Minimum</label>
+                      <input class="field-control" id="dice-min" name="negotiationDiceMin" type="number" inputmode="numeric" min="12" step="1" value="15">
+                      <span class="dice-hint" id="dice-min-hint">Min 12</span>
+                    </div>
+                    <div class="dice-field">
+                      <label class="field-label" for="dice-mid">Medium</label>
+                      <input class="field-control" id="dice-mid" name="negotiationDiceMid" type="number" inputmode="numeric" min="16" step="1" value="17">
+                      <span class="dice-hint" id="dice-mid-hint">Min 16</span>
+                    </div>
+                    <div class="dice-field">
+                      <label class="field-label" for="dice-max">Maximum</label>
+                      <input class="field-control" id="dice-max" name="negotiationDiceMax" type="number" inputmode="numeric" min="18" step="1" value="19">
+                      <span class="dice-hint" id="dice-max-hint">Min 18</span>
+                    </div>
+                  </div>
+                  <input type="hidden" id="dice-min-floor" name="negotiationDiceMinFloor" value="12">
+                  <input type="hidden" id="dice-mid-floor" name="negotiationDiceMidFloor" value="16">
+                  <input type="hidden" id="dice-max-floor" name="negotiationDiceMaxFloor" value="18">
+                  <p class="modifier-help">Rolls needed to win small, medium and big<br>discounts when bargaining.</p>
+                </div>
+
+                <!-- Negotiation tolerance -->
+                <div class="reveal-field" id="tolerance-field" hidden>
+                  <label class="field-label" for="negotiation-tolerance">Owner discomfort on repeated haggling</label>
+                  <select class="field-control" id="negotiation-tolerance" name="negotiationTolerance">
+                    <% const toleranceLabels = { 1: 'Patient', 2: 'Normal reaction', 3: 'Annoyed' };
+                    shopPoints.negotiationTolerance.forEach((points) => { %>
+                      <option value="<%= points %>" data-points="<%= points %>"<%= points === 2 ? ' selected' : '' %>><%= toleranceLabels[points] || 'Tolerance' %> · <%= points %> <%= points === 1 ? 'point' : 'points' %></option>
+                    <% }) %>
+                  </select>
+                  <p class="modifier-help">Points added to future prices after every<br>negotiation attempt.</p>
+                </div>
+
+                <div class="reveal-field" id="owner-vibe-field" hidden>
+                  <label class="field-label" for="owner-vibe">Owner vibe</label>
+                  <select class="field-control" id="owner-vibe" name="ownerVibe">
+                    <% const vibeLabels = { angry: 'Angry', greedy: 'Greedy', neutral: 'Neutral', 'good-mood': 'Good mood', generous: 'Generous' };
+                    Object.entries(shopPoints.ownerVibe).forEach(([vibe, points]) => { %>
+                      <option value="<%= vibe %>" data-points="<%= points %>"<%= vibe === 'neutral' ? ' selected' : '' %>><%= vibeLabels[vibe] || vibe %> · <%= formatPoints(points) %> pt</option>
+                    <% }) %>
+                  </select>
+                  <p class="modifier-help">Positive points raise prices, negative points lower them.</p>
+                </div>
+
+
+                <p class="modifier-help">Negotiation tolerance: every negotiation raises<br>future prices. Item shortage: fewer items in<br>stock means higher prices. Hassle: players can<br>still do what an only buy / sell shop avoids,<br>but at double cost.</p>
+              </details>
+
+              <!-- ===== Global economy vibe (read-only) ===== -->
+              <details class="modifier-card shop-block">
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.5 5.2 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.2-3.5-8.5s1-6.1 3.5-8.5Z"/></svg>
+                    </span>
+                    <h2>Global Economy Vibe</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+                <p class="modifier-help">Read only. Cumulated from the state of your world.</p>
+                <% const economyTiers = [
+                  { tier: 'disaster', tone: '#8e2f22', text: 'Disaster, calamities', label: 'Highest markup' },
+                  { tier: 'challenging', tone: '#b0552d', text: 'Close war, racism, capital town', label: 'Challenging' },
+                  { tier: 'slight-increase', tone: '#c08a3e', text: 'Far war, bandits, poverty, big town, bad owner, bad charisma, unavailable item request', label: 'Slight increase' },
+                  { tier: 'normal', tone: '#8f8670', text: 'Normal', label: 'No modifier' },
+                  { tier: 'slight-decrease', tone: '#7d9450', text: 'Small village, race, class', label: 'Slight decrease' },
+                  { tier: 'grateful', tone: '#5d8a45', text: 'Hero char title', label: 'Grateful price' },
+                  { tier: 'best', tone: '#3f7440', text: 'High authority, reputation, menace', label: 'Best price' }
+                ];
+                const activeTier = economyTiers.find((item) => item.tier === globalVibe.tier) || economyTiers[3]; %>
+                <div class="tag-list economy-scale">
+                  <% economyTiers.forEach((item) => { %>
+                    <div class="economy-row<%= item === activeTier ? ' is-active' : '' %>" style="--tone:<%= item.tone %>"><span class="economy-dot"></span><span><%= item.text %></span><em><%= item.label %></em></div>
+                  <% }) %>
+                </div>
+                <div class="economy-total" id="economy-total" data-modifier="<%= globalVibe.modifier %>"><span>Current vibe</span><span><%= activeTier.label %> · <%= globalVibe.modifier >= 0 ? '+' : '-' %><%= Math.abs(globalVibe.modifier) %>%</span></div>
+              </details>
+
+              <!-- ===== Random item availability ===== -->
+              <details class="modifier-card shop-block">
+                <summary>
+                  <span class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>
+                    </span>
+                    <h2>Item Availability</h2>
+                  </span>
+                  <span class="shop-block__arrow" aria-hidden="true">›</span>
+                </summary>
+                <p class="modifier-help">Random stock depends on:</p>
+                <div class="chip-grid">
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="crime-rate" data-reveal="crime-field"><span class="toggle-chip__face">Crime rate</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="war" data-reveal="war-field"><span class="toggle-chip__face">War</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="town-size" data-reveal="town-size-field"><span class="toggle-chip__face">Town size</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="shop-size" data-reveal="shop-size-field"><span class="toggle-chip__face">Shop size</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="player-request" data-reveal="player-request-field"><span class="toggle-chip__face">Player request</span></label>
+                  <label class="toggle-chip"><input type="checkbox" name="availabilityFactors" value="player-reputation" data-reveal="player-reputation-field"><span class="toggle-chip__face">Player reputation</span></label>
+                </div>
+
+                <div class="reveal-field" id="crime-field" hidden>
+                  <p class="shop-subtitle">Crime rate</p>
+                  <div class="chip-grid">
+                    <% const crimeRateLabels = { 'rarely': 'Rarely', 'normal': 'Normal', 'slight-tension': 'Slight tension', 'often': 'Often', 'severe': 'Severe' };
+                    Object.entries(shopPoints.crimeRate).forEach(([level, points]) => { %>
+                      <label class="toggle-chip"><input type="checkbox" name="crimeRate" value="<%= level %>" data-points="<%= points %>"<%= level === 'normal' ? ' checked' : '' %>><span class="toggle-chip__face"><%= crimeRateLabels[level] || level %><small class="chip-note"><%= formatPoints(points) %> pt</small></span></label>
+                    <% }) %>
+                  </div>
+                </div>
+
+                <div class="reveal-field" id="war-field" hidden>
+                  <p class="shop-subtitle">War</p>
+                  <div class="chip-grid">
+                    <% const warLabels = { 'none': 'None', 'far': 'Far', 'close': 'Close' };
+                    Object.entries(shopPoints.war).forEach(([level, points]) => { %>
+                      <label class="toggle-chip"><input type="checkbox" name="warDistance" value="<%= level %>" data-points="<%= points %>"<%= level === 'none' ? ' checked' : '' %>><span class="toggle-chip__face"><%= warLabels[level] || level %><small class="chip-note"><%= formatPoints(points) %> pt</small></span></label>
+                    <% }) %>
+                  </div>
+                </div>
+
+                <div class="reveal-field" id="town-size-field" hidden>
+                  <p class="shop-subtitle">Town size</p>
+                  <div class="chip-grid">
+                    <% const townSizeLabels = { 'small-village': 'Small village', 'medium-village': 'Medium village', 'large-village': 'Large village', 'small-town': 'Small town', 'medium-town': 'Medium town', 'large-town': 'Large town', 'capital': 'Capital' };
+                    Object.entries(shopPoints.townSize).forEach(([level, points]) => { %>
+                      <label class="toggle-chip"><input type="checkbox" name="townSize" value="<%= level %>" data-points="<%= points %>"<%= level === 'medium-town' ? ' checked' : '' %>><span class="toggle-chip__face"><%= townSizeLabels[level] || level %><small class="chip-note"><%= formatPoints(points) %> pt</small></span></label>
+                    <% }) %>
+                  </div>
+                </div>
+
+                <div class="reveal-field" id="shop-size-field" hidden>
+                  <p class="shop-subtitle">Shop size</p>
+                  <div class="chip-grid">
+                    <% const shopSizeLabels = { 'shabby': 'Shabby', 'very-small': 'Very small', 'small': 'Small', 'decent': 'Decent / Medium', 'significant': 'Significant', 'opulent': 'Opulent', 'prestigious': 'Prestigious' };
+                    Object.entries(shopPoints.shopSize).forEach(([level, points]) => { %>
+                      <label class="toggle-chip"><input type="checkbox" name="shopSize" value="<%= level %>" data-points="<%= points %>"<%= level === 'decent' ? ' checked' : '' %>><span class="toggle-chip__face"><%= shopSizeLabels[level] || level %><small class="chip-note"><%= formatPoints(points) %> pt</small></span></label>
+                    <% }) %>
+                  </div>
+                </div>
+
+                <div class="reveal-field" id="player-request-field" hidden>
+                  <div class="price-info-box">
+                    <span class="price-info-box__icon" aria-hidden="true">i</span>
+                    <p><strong>Player request:</strong> when a player asks for an item the shop doesn't have, the merchant searches nearby towns in the same region and offers it at an extra price. The player is informed of the extra cost when they choose this action.</p>
+                  </div>
+                </div>
+
+                <div class="reveal-field" id="player-reputation-field" hidden>
+                  <div class="price-info-box">
+                    <span class="price-info-box__icon" aria-hidden="true">i</span>
+                    <p><strong>Player reputation:</strong> the character's reputation influences the shop's decisions: which items are offered, how many and whether rare items are shown at all. Low reputation hides stock, high reputation unlocks it.</p>
+                  </div>
+                </div>
+              </details>
+
+              <!-- ===== Estimated total price modifier ===== -->
+              <section class="modifier-card price-total" aria-labelledby="price-total-title">
+                <div class="modifier-card__title">
+                  <span class="modifier-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h13l2 12H2L4 6Z"/><path d="M7 6a4 4 0 0 1 8 0"/><path d="M7 12h7"/></svg>
+                  </span>
+                  <h2 id="price-total-title">Total Price Modifier <small>(estimated)</small></h2>
+                </div>
+                <div class="modifier-value" id="price-total-value">+ 0%</div>
+                <div class="tag-list economy-scale" id="price-total-breakdown"></div>
+                <p class="modifier-help">Character-based factors (reputation, title,<br>charisma, dice, affiliation) are applied in game.</p>
+              </section>
+
+              <!-- Edit only: the stock the DM curated is kept unless this is checked -->
+              <section class="modifier-card" id="reroll-stock-field" hidden>
+                <div class="shop-setting-head">
+                  <div class="modifier-card__title">
+                    <span class="modifier-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>
+                    </span>
+                    <h2>Re-roll stock</h2>
+                  </div>
+                  <label class="toggle-chip">
+                    <input type="checkbox" name="rerollStock" value="1" disabled>
+                    <span class="toggle-chip__face"><span class="toggle-chip__on">On</span><span class="toggle-chip__off">Off</span></span>
+                  </label>
+                </div>
+                <p class="modifier-help">Off: the current stock is kept. On: a new random<br>stock is prepared from Specialization and<br>Item Availability.</p>
+              </section>
+
+              <button class="primary-button" type="submit" id="shop-form-submit">Create Shop</button>
+            </form>
+            <script type="application/json" id="shop-config-data"><%- JSON.stringify(shopConfigs || {}).replace(/</g, '\\u003c') %></script>
+          </div>
+        </section>
+
+        <!-- ==================== CREATE ITEM ==================== -->
+        <section class="screen screen--create-item is-hidden" data-screen-content="create-item">
+          <div class="paper-panel create-panel">
+            <div class="create-heading">
+              <span class="create-heading__icon section-heading__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9"/><path d="M16 3v6M16 23v6M3 16h6M23 16h6M8 8l4 4M20 20l4 4M24 8l-4 4M12 20l-4 4"/></svg>
+              </span>
+              <div>
+                <h1>Create Item</h1>
+                <p>Build a new magic item with custom<br>properties and effects.</p>
+              </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <form id="create-item-form" class="create-form">
+              <label class="field-label" for="item-type">Item Type</label>
+              <select class="field-control" id="item-type"><option>Sword</option><option>Axe</option><option>Staff</option><option>Armor</option></select>
+
+              <label class="field-label" for="rarity">Rarity</label>
+              <select class="field-control" id="rarity"><option>Rare</option><option>Uncommon</option><option>Very Rare</option><option>Legendary</option></select>
+
+              <fieldset class="form-section" id="spells-section">
+                <legend>Spells (optional)</legend>
+                <div class="tag-list" id="spell-list">
+                  <div class="tag-row"><span class="tag-dot">◉</span><span>Fireball</span><button type="button" class="remove-row" aria-label="Remove Fireball">×</button></div>
+                  <div class="tag-row"><span class="tag-dot">◉</span><span>Levitate</span><button type="button" class="remove-row" aria-label="Remove Levitate">×</button></div>
+                </div>
+                <button type="button" class="add-row" data-add="spell">+ <span>Add Spell</span></button>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>Stats Bonus (optional)</legend>
+                <div id="bonus-list"></div>
+                <button type="button" class="add-row" data-add="bonus">+ <span>Add Bonus</span></button>
+              </fieldset>
+
+              <fieldset class="form-section">
+                <legend>Curses (optional)</legend>
+                <div id="curse-list"></div>
+                <button type="button" class="add-row" data-add="curse">+ <span>Add Curse</span></button>
+              </fieldset>
+
+              <fieldset class="form-section image-upload-section">
+                <legend>Item Image</legend>
+                <input type="file" id="item-image-input" accept="image/*" hidden>
+                <label class="upload-box" for="item-image-input" id="upload-box">
+                  <span class="upload-box__icon">⇧</span>
+                  <span>Click to upload image<br>or drag and drop</span>
+                </label>
+              </fieldset>
+
+              <button class="primary-button" type="submit">Create Item</button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="bottom-nav__item" type="button" data-go="shops" data-nav="shops">
+          <span class="bottom-nav__icon"><svg viewBox="0 0 24 24"><path d="M6 8.5h12l1 11H5l1-11Z"/><path d="M8.5 8.5a3.5 3.5 0 0 1 7 0M9 19.5v-3M15 19.5v-3"/></svg></span>
+          <span>Shops</span>
+        </button>
+        <button class="bottom-nav__item" type="button" data-go="create-shop" data-nav="create-shop">
+          <span class="bottom-nav__icon"><svg viewBox="0 0 24 24"><path d="M4 10l1.5-5h13L20 10M4 10h16M5.5 12.5V19h13v-6.5M10 19v-4h4v4"/></svg></span>
+          <span>New Shop</span>
+        </button>
+        <button class="bottom-nav__item" type="button" data-go="create-item" data-nav="create">
+          <span class="bottom-nav__icon"><svg viewBox="0 0 24 24"><path d="m6 18 8.8-8.8M4 20l2.7-.5L8 16.2 5.3 13.5 2 14.8 4 20Z"/><path d="m14 4 6 6M18 2l2 2-8.7 8.7-2-2L18 2Z"/></svg></span>
+          <span>Create</span>
+        </button>
+        <button class="bottom-nav__item" type="button" data-nav="settings">
+          <span class="bottom-nav__icon"><svg viewBox="0 0 24 24"><path d="m9.7 3.7.7-1.2h3.2l.7 1.2 1.4.6 1.4-.3 2.2 2.2-.3 1.4.6 1.4 1.2.7v3.2l-1.2.7-.6 1.4.3 1.4-2.2 2.2-1.4-.3-1.4.6-.7 1.2h-3.2l-.7-1.2-1.4-.6-1.4.3-2.2-2.2.3-1.4-.6-1.4-1.2-.7V9.7l1.2-.7.6-1.4-.3-1.4 2.2-2.2 1.4.3 1.4-.6Z"/><circle cx="12" cy="11.3" r="3"/></svg></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="/js/dnd/shop/shopCommon.js"></script>
+  <script src="/js/dnd/dm/dmShop.js"></script>
+  <script src="https://kit.fontawesome.com/19568ad9a4.js" crossorigin="anonymous"></script>
+
+</body>
+</html>
